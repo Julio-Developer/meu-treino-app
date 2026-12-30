@@ -286,7 +286,7 @@ details>summary{transition:color .2s}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s cubic-bezier(.25,.6,.4,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
-.cfgline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px}.cfgsum{color:var(--muted)}.cfgline .link{padding:2px 0;font-size:13px}.cfgbox{border:1px dashed var(--line);border-radius:12px;padding:4px 10px 10px;margin-top:6px;animation:fadein .2s ease-out}.lbrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;flex-wrap:wrap}</style>
+.cfgline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px}.cfgsum{color:var(--muted)}.cfgline .link{padding:2px 0;font-size:13px}.cfgbox{border:1px dashed var(--line);border-radius:12px;padding:4px 10px 10px;margin-top:6px;animation:fadein .2s ease-out}.lbrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;flex-wrap:wrap}.welcome{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}</style>
 </head>
 <body>
 <main id="app"></main>
@@ -303,7 +303,7 @@ details>summary{transition:color .2s}
 <div id="cfm" class="dlg cfm" hidden></div>
 <div id="sedit" class="sheet" role="dialog" aria-modal="true" aria-label="Editar treino" hidden></div>
 <div id="picker" class="sheet" role="dialog" aria-modal="true" aria-label="Adicionar exercício" hidden></div>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="importFile" hidden>
 <input type="file" id="xlsFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <input type="file" id="finFile" accept="image/*" hidden>
 <input type="file" id="bioFile" accept="image/*,application/pdf" hidden>
@@ -1275,6 +1275,7 @@ function gameCard(g){ if(!g||(!g.xp&&!g.badges.length)) return "";
 function viewInicio(){
   const g=computeGame(), L=g.lvl, a=lvlStart(L), b=lvlStart(L+1), pct=Math.min(100,(g.xp-a)/(b-a)*100), G=weekGoal();
   let h=`<h1>Início</h1>`;
+  if(!sessions.length && !main.active) h+=`<div class="card welcome"><b>👋 Traga seus dados para cá</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Importe o arquivo de backup (por exemplo, <i>meu-treino-backup-…json</i> da pasta "Meu Treino – Backups" no Google Drive). Seu histórico, plano, medidas e conquistas aparecem na hora.</p><button type="button" class="btn" data-act="import">Importar backup</button></div>`;
   h+=gameCard(ui.lastGame);
   if(main.active) h+=`<a class="card resume" href="#treinar"><b>▶ Treino em andamento</b><span>${esc(main.active.dayName)} · toque para continuar</span></a>`;
   else { const ti=new Date().getDay(), td=main.days.filter(d=>dayWeekday(d)===ti), done=new Set(sessions.filter(s=>s.date===today()).map(s=>s.dayId));
@@ -1299,6 +1300,7 @@ function viewInicio(){
   h+=`<div class="card"><b>📊 Seus números</b><div class="trio" style="grid-template-columns:repeat(2,1fr)"><div><span class="muted">Treinos</span><b>${g.n}</b></div><div><span class="muted">Recordes</span><b>${g.prs}</b></div><div><span class="muted">Horas treinando</span><b>${fmtNum(Math.round(g.mins/6)/10)} h</b></div><div><span class="muted">Peso movido</span><b>${fmtNum(Math.round(g.ton/100)/10)} t</b></div></div></div>`;
   const got=BADGES.filter(x=>g.ach[x[0]]), all=ui.showBadges;
   h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>🏅 Conquistas</b><span class="muted" style="font-size:13px">${got.length}/${BADGES.length}</span></div><div class="badges">${(all?BADGES:got).map(x=>{ const d=g.ach[x[0]]; return `<div class="badge ${d?"":"off"}" title="${esc(x[3])}"><span class="bi">${d?x[1]:"🔒"}</span><b>${esc(x[2])}</b><small>${d?fmtDate(d):esc(x[3])}</small></div>`; }).join("")}</div><button type="button" class="link" data-act="badges" style="margin-top:8px">${all?"Mostrar só as conquistadas":"Ver todas, inclusive as que faltam"}</button></div>`;
+  h+=`<div class="card"><b>💾 Seus dados</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Guarde uma cópia ou traga dados de outro aparelho.</p><div class="row"><button type="button" class="btn small" data-act="export">Exportar backup</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div></div>`;
   return h;
 }
 
