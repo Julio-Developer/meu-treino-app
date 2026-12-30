@@ -10,7 +10,7 @@ App de treino do Júlio, empacotado como aplicativo Android com o Capacitor. Uso
 ## Como funciona
 - `www/index.html`: o app (o mesmo da versão no Claude).
 - `.github/workflows/gerar-apk.yml`: a cada envio para a branch `main`, o GitHub gera o APK e publica em Releases.
-- `keystore/`: chave que assina o app. Precisa ser sempre a mesma para as atualizações instalarem por cima. Não compartilhe este repositório.
+- `keystore/`: chave que assina o app, protegida pela senha guardada no segredo `SENHA_CHAVE` do repositório. Sem a senha, o arquivo não serve para nada. Precisa ser sempre a mesma para as atualizações instalarem por cima.
 - `assets/`: ícone e tela de abertura.
 
 ## Dados

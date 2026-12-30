@@ -22,6 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: package.json
 
       - name: Instalar dependências
         run: npm install
@@ -36,7 +38,10 @@ jobs:
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#101417' --iconBackgroundColorDark '#101417' --splashBackgroundColor '#101417' --splashBackgroundColorDark '#101417'
 
       - name: Versão, permissões e assinatura fixa
+        env:
+          SENHA_CHAVE: ${{ secrets.SENHA_CHAVE }}
         run: |
+          if [ -z "$SENHA_CHAVE" ]; then echo "::error::Falta o segredo SENHA_CHAVE (Settings > Secrets and variables > Actions)."; exit 1; fi
           N=${{ github.run_number }}
           sed -i "s/versionCode 1$/versionCode $N/" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"1.0.$N\"/" android/app/build.gradle
@@ -48,9 +53,9 @@ jobs:
               signingConfigs {
                   fixa {
                       storeFile file('meutreino.keystore')
-                      storePassword 'meutreino'
+                      storePassword System.getenv('SENHA_CHAVE')
                       keyAlias 'meutreino'
-                      keyPassword 'meutreino'
+                      keyPassword System.getenv('SENHA_CHAVE')
                   }
               }
               buildTypes {
@@ -62,6 +67,8 @@ jobs:
 
       - name: Compilar APK
         working-directory: android
+        env:
+          SENHA_CHAVE: ${{ secrets.SENHA_CHAVE }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
