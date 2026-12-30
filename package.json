@@ -9,7 +9,10 @@
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/haptics": "^7.0.5",
     "@capacitor-community/keep-awake": "^7.1.0",
-    "@kiwi-health/capacitor-health-connect": "0.0.43"
+    "@kiwi-health/capacitor-health-connect": "0.0.43",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

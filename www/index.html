@@ -879,7 +879,7 @@ function doFinish(dur, kcal, hrAvg, hrMax){
         let best=null; e.sets.forEach(x=>{ const kg=num(x.kg), r=num(x.reps); if(kg==null||r==null) return; const b=bestAtLeast(tb,r); if(b && kg>b.kg && (!best||r>best.r)) best={kg,r}; });
         if(best) prs.push(`${e.n}${kwTxt(e.n,k)}: ${fmtNum(best.kg)} kg${lado} × ${best.r} (recorde para ${best.r} repetições)`); });
       if(prs.length) s.prs=prs;
-      const _g0=computeGame(); sessions.push(s); main.active=null; stopTimer(); ui.lastPR=prs.length?prs:null; try{ ui.lastGame=gameDiff(_g0,computeGame()); }catch(_){ ui.lastGame=null; } ui.enter=true; if(prs.length||(ui.lastGame&&(ui.lastGame.badges.length||ui.lastGame.lvlUp))) ui.celebrate=true; save(); putSession(s); render(); window.scrollTo(0,0); setStatus("Treino salvo no histórico.");
+      const _g0=computeGame(); sessions.push(s); main.active=null; stopTimer(); ui.lastPR=prs.length?prs:null; try{ ui.lastGame=gameDiff(_g0,computeGame()); }catch(_){ ui.lastGame=null; } ui.enter=true; if(prs.length||(ui.lastGame&&(ui.lastGame.badges.length||ui.lastGame.lvlUp))) ui.celebrate=true; if(main.settings.autoBackup!==false) setTimeout(()=>writeBackupFile(true),300); save(); putSession(s); render(); window.scrollTo(0,0); setStatus("Treino salvo no histórico.");
 }
 function fmtDur(m){ m=Math.round(m); const hh=Math.floor(m/60), mm=m%60; return hh ? `${hh}h${mm?" "+String(mm).padStart(2,"0")+"min":""}` : `${mm} min`; }
 function estKcal(dayId, name){
@@ -1323,7 +1323,7 @@ function viewInicio(){
   const hist=g.wkHist.slice(-8), hmx=Math.max(1,...hist.map(x=>x.xp));
   if(hist.length>1) h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>📈 XP por semana</b><span class="muted" style="font-size:12px">últimas ${hist.length}</span></div><div class="wkbars">${hist.map((x,k)=>`<div class="wkb ${k===hist.length-1?"now":""}" title="${fmtNum(x.xp)} XP · ${x.n} treinos"><i style="height:${Math.max(4,x.xp/hmx*100).toFixed(0)}%"></i><span>${fmtDate(x.wk).slice(0,5)}</span></div>`).join("")}</div></div>`;
   h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>🏅 Conquistas</b><span class="muted" style="font-size:13px">${got.length}/${BADGES.length}</span></div><div class="tiercount">${Object.entries(TIERS).map(([k,v])=>`<span class="tier t-${k}">${v} ${got.filter(x=>x[6]===k).length}</span>`).join("")}</div><div class="badges">${(all?BADGES:got.slice().sort((a,b)=>g.ach[b[0]].localeCompare(g.ach[a[0]]))).map(x=>{ const d=g.ach[x[0]]; return `<div class="badge b-${x[6]} ${d?"":"off"}" title="${esc(x[3])}"><span class="bi">${d?x[1]:"🔒"}</span><b>${esc(x[2])}</b><small>${d?fmtDate(d):esc(x[3])}</small></div>`; }).join("")}</div><button type="button" class="link" data-act="badges" style="margin-top:8px">${all?"Mostrar só as conquistadas":"Ver todas, inclusive as que faltam"}</button></div>`;
-  h+=`<div class="card"><b>💾 Seus dados</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Guarde uma cópia ou traga dados de outro aparelho.</p><div class="row"><button type="button" class="btn small" data-act="export">Exportar backup</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div></div>`;
+  h+=`<div class="card"><b>💾 Seus dados</b><p class="muted" style="margin:4px 0 10px;font-size:13px">${isApp()?"Backup automático em Documentos/MeuTreino a cada treino. Mais opções em Ajustes.":"Guarde uma cópia ou traga dados de outro aparelho."}</p><div class="row"><button type="button" class="btn small" data-act="export">${isApp()?"Compartilhar backup":"Exportar backup"}</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div></div>`;
   return h;
 }
 
@@ -1342,7 +1342,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.13";
+const APP_VERSION="1.0.14";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1437,7 +1437,10 @@ function viewConfig(){
       <div class="row" style="flex-wrap:wrap">${st==="ok"?`<button type="button" class="btn small ghost" data-act="hcbody">Importar medidas agora</button>`:`<button type="button" class="btn small" data-act="hcconnect">${st==="notinstalled"?"Instalar Health Connect":"Conectar"}</button>`}<button type="button" class="btn small ghost" data-act="hcsettings">Abrir Health Connect</button></div>${st==="ok"?`<a class="btn" href="#relogio" style="display:block;text-align:center;text-decoration:none;margin-top:10px">⌚ Ver dados do relógio</a>`:""}
       <p class="muted" style="font-size:12px;margin:8px 0 0">No Samsung Health: Configurações → Health Connect → permitir que ele compartilhe exercícios, frequência cardíaca, calorias e composição corporal.</p></div>`;
     if(st===undefined) hcStatus().then(v=>{ ui.hcSt=v; if(v==="ok"&&!main.settings.hc){ main.settings.hc=true; save(); } if(ui.tab==="config") render(); }); }
-  h+=`<div class="card"><b>💾 Dados</b><p class="muted" style="margin:4px 0 10px;font-size:13px">${sessions.length} treinos no histórico. Guarde uma cópia ou traga dados de outro aparelho.</p><div class="row"><button type="button" class="btn small" data-act="export">Exportar backup</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div></div>`;
+  h+=`<div class="card"><b>💾 Dados e backup</b><p class="muted" style="margin:4px 0 6px;font-size:13px">${sessions.length} treinos no histórico.</p>
+    ${app?`${chk("autobackup",S.autoBackup!==false,"Backup automático ao concluir cada treino",`Salva (e substitui) o arquivo <b>Documentos/MeuTreino/meu-treino-backup.json</b> no celular. Último: ${S.lastBackup?new Date(S.lastBackup).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"ainda não feito"}.`)}
+    <div class="row" style="flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" data-act="bknow">Salvar backup agora</button><button type="button" class="btn small ghost" data-act="export">Compartilhar backup</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div>`
+    :`<div class="row"><button type="button" class="btn small" data-act="export">Exportar backup</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div>`}</div>`;
   h+=`<p class="muted" style="text-align:center;font-size:12.5px;margin-top:18px">Meu Treino ${app?"(app)":"(web)"} · versão ${APP_VERSION}</p>`;
   return h; }
 
@@ -1528,6 +1531,21 @@ function viewRelogio(){
     else h+=`<p class="muted" style="font-size:12.5px;margin:6px 0 0">Nenhum treino do app nesse dia.${it.type&&it.type!==70&&it.type!==81?" (Cardio: em breve vai poder entrar no histórico.)":""}</p>`;
     h+=`</div>`; });
   return h; }
+
+/* ===== botão voltar do Android ===== */
+function handleBack(){
+  const vis=id=>{ const e=document.getElementById(id); return e && !e.hidden; }, click=sel=>{ const b=document.querySelector(sel); if(b){ b.click(); return true; } return false; };
+  if(vis("cfm")){ if(!click("#cfmNo")) click("#cfm button"); return; }
+  if(vis("hold") && click('#hold [data-act="holdcancel"]')) return;
+  if(vis("picker") && click('#picker [data-act="pickclose"]')) return;
+  if(vis("sedit") && click('#sedit [data-act="seditclose"]')) return;
+  if(vis("dlg") && (click('#dlg [data-act="dlgback"]') || click('#dlg [data-act="biono"]'))) return;
+  const up={sessao:"#historico",historico:"#inicio",relogio:"#config"}[ui.tab];
+  if(up){ location.hash=up; return; }
+  if(ui.tab!=="inicio"){ location.hash="#inicio"; return; }
+  const A=cap("App"); if(A) A.minimizeApp();
+}
+setTimeout(()=>{ const A=cap("App"); if(A) try{ A.addListener("backButton", handleBack); }catch(_){} },0);
 /* ===== rotas ===== */
 function route(){ let t=location.hash.slice(1); if(t.startsWith("sessao=")){ ui.sessId=t.slice(7); t="sessao"; } ui.tab=["inicio","treinar","treinos","corpo","tarefas","config","historico","sessao","relogio"].includes(t)?t:"inicio"; ui.enter=true; render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", route);
@@ -1575,6 +1593,7 @@ document.addEventListener("click", e=>{
       if(tot<=0 && kc<=0 && !ha && !hm){ document.getElementById("durMsg").textContent="Informe pelo menos um dado do treino."; return; }
       ui._hcId=(ui.finishAsk&&ui.finishAsk.hcId)||null; ui.finishAsk=null; renderDlg(); doFinish(tot>0?tot:null, kc>0?Math.min(5000,kc):null, ha>0?ha:null, hm>0?hm:null); break; }
     case "prclose": ui.lastPR=null; render(); break;
+    case "bknow": writeBackupFile(false).then(()=>render()); break;
     case "hcreload": ui.hcList=null; render(); break;
     case "hclink": { const it=ui.hcList.items[+b.dataset.i], sel=document.getElementById("hcsel"+b.dataset.i), s=sessions.find(x=>x.id===sel.value); if(!s||!it){ setStatus("Escolha um treino do app para vincular."); break; }
       sessions.forEach(x=>{ if(x.hcId===it.id) delete x.hcId; }); s.hcId=it.id; s.dur=it.min; if(it.kcal!=null) s.kcal=it.kcal; if(it.ha!=null) s.hrAvg=it.ha; if(it.hm!=null) s.hrMax=it.hm; if(!s.start){ s.start=it.start; s.end=it.end; }
@@ -1705,6 +1724,7 @@ document.addEventListener("input", e=>{
   else if(B==="notify"){ main.settings.notify=t.checked; if(t.checked) askNotif(); }
   else if(B==="ongoing"){ main.settings.ongoing=t.checked; save(); updOngoing(true); }
   else if(B==="countdown"){ main.settings.countdown=t.checked; }
+  else if(B==="autobackup"){ main.settings.autoBackup=t.checked; if(t.checked) writeBackupFile(); }
   save();
 });
 document.addEventListener("change", e=>{ const t=e.target; if(t.id==="bio-date" && ui.bio){ ui.bio.v=readBioForm(); ui.bio.date=t.value; renderBio(); return; } if(t.id==="evoSel"){ ui.evoEx=t.value; render(); return; } if(t.dataset.bind==="draft" && !t.dataset.f.startsWith("v.")){ const d=ui.drafts.find(x=>x.id===t.dataset.id); if(t.dataset.f==="on") d.on=t.checked; else d[t.dataset.f]=t.value; render(); return; } if(e.target.dataset.bind==="ex" && (e.target.dataset.f==="bw"||e.target.dataset.f==="fail"||e.target.dataset.f==="type"||e.target.dataset.f==="side")){ e.target.dispatchEvent(new Event("input",{bubbles:true})); } });
@@ -1819,7 +1839,16 @@ function xlsSection(){
 }
 
 /* ===== backup ===== */
+const BK_PATH="MeuTreino/meu-treino-backup.json";
+function backupJSON(){ return JSON.stringify({app:"meu-treino", v:2, exportedAt:new Date().toISOString(), main, sessions}, null, 1); }
+async function writeBackupFile(silent){ const FS=cap("Filesystem"); if(!FS) return null;
+  try{ const r=await FS.writeFile({path:BK_PATH, data:backupJSON(), directory:"DOCUMENTS", encoding:"utf8", recursive:true});
+    main.settings.lastBackup=Date.now(); lsSave(); if(!silent) setStatus("Backup salvo em Documentos/MeuTreino."); return r.uri; }
+  catch(e){ if(!silent) setStatus("Não consegui salvar o backup no celular: "+((e&&e.message)||"erro")); return null; } }
+async function shareBackup(){ const uri=await writeBackupFile(true), SH=cap("Share"); if(!uri||!SH){ setStatus("Não consegui preparar o arquivo de backup."); return; }
+  try{ await SH.share({title:"Backup do Meu Treino", files:[uri], dialogTitle:"Enviar backup para…"}); }catch(_){} }
 async function exportData(){
+  if(isApp()){ return shareBackup(); }
   const data=JSON.stringify({app:"meu-treino", v:2, exportedAt:new Date().toISOString(), main, sessions}, null, 1);
   const name=`meu-treino-backup-${today()}.json`;
   try{

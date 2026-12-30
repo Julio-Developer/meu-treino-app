@@ -43,6 +43,8 @@ perms = ["android.permission.VIBRATE", "android.permission.WAKE_LOCK", "android.
          "android.permission.health.READ_WEIGHT", "android.permission.health.READ_BODY_FAT",
          "android.permission.health.READ_BASAL_METABOLIC_RATE", "android.permission.health.READ_HEALTH_DATA_HISTORY"]
 add = "".join(f'\n    <uses-permission android:name="{p}" />' for p in perms if p not in ms)
+if "WRITE_EXTERNAL_STORAGE" not in ms:
+    add += '\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'
 ms = ms.replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />' + add, 1)
 if "<queries>" not in ms:
     ms = ms.replace("<application", '<queries>\n        <package android:name="com.google.android.apps.healthdata" />\n    </queries>\n\n    <application', 1)
