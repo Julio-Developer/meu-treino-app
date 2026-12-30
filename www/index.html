@@ -286,7 +286,7 @@ details>summary{transition:color .2s}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s cubic-bezier(.25,.6,.4,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
-</style>
+.cfgline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px}.cfgsum{color:var(--muted)}.cfgline .link{padding:2px 0;font-size:13px}.cfgbox{border:1px dashed var(--line);border-radius:12px;padding:4px 10px 10px;margin-top:6px;animation:fadein .2s ease-out}.lbrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;flex-wrap:wrap}</style>
 </head>
 <body>
 <main id="app"></main>
@@ -572,9 +572,14 @@ function viewTreinar(){
       h+=sugHTML(sug, e, ei);
       if(lw) h+=`<p class="prev">Última vez ${KW[kindOf(e)]}${gymMatters(kindOf(e))&&lw.gym&&lw.gym!==a.gym?` (em ${esc(gymName(lw.gym))})`:gymMatters(kindOf(e))&&lw.gym?` nesta academia`:""} (${fmtDate(lw.date)}): ${lw.sets.map(x=>esc(String(x.kg).replace(".",","))+" kg"+(x.reps?" × "+esc(x.reps):"")).join(" / ")}${e.side?" (cada lado)":""}</p>`;
       const isS=kindOf(e)==="S";
-      if(!e.bw && !isS) h+=`<div class="mode" role="group" aria-label="Tipo de série"><button type="button" data-act="mode" data-e="${ei}" data-m="reps" aria-pressed="${!e.fail}">Contar repetições</button><button type="button" data-act="mode" data-e="${ei}" data-m="fail" aria-pressed="${!!e.fail}">Até a falha</button></div>`;
-      if(!e.bw && !isS) h+=`<div class="ktype" role="group" aria-label="Tipo de carga">${[["B","Barra"],["H","Halter"],["M","Máquina"],["P","Polia"],["C","Corpo"]].map(([k,v])=>`<button type="button" data-act="ktype" data-e="${ei}" data-k="${k}" aria-pressed="${kindOf(e)===k}">${v}</button>`).join("")}</div>`;
-      if(!e.bw && !isS && canSide(kindOf(e))) h+=`<div class="sidetog" role="group" aria-label="Como o peso é anotado"><span class="muted">Peso:</span><button type="button" data-act="side" data-e="${ei}" data-v="0" aria-pressed="${!e.side}">Total</button><button type="button" data-act="side" data-e="${ei}" data-v="1" aria-pressed="${!!e.side}">Cada lado</button></div>`;
+      if(!e.bw && !isS){ const kd=kindOf(e), open=ui.cfgOpen&&ui.cfgOpen[ei];
+        h+=`<div class="cfgline"><span class="cfgsum">${esc(KINDS[kd]||"")}${canSide(kd)?` · ${e.side?"peso de cada lado":"peso total"}`:""} · ${e.fail?"até a falha":"contar repetições"}</span><button type="button" class="link" data-act="cfg" data-e="${ei}" aria-expanded="${!!open}">${open?"Fechar ajustes":"Ajustar"}</button></div>`;
+        if(open){ h+=`<div class="cfgbox">`;
+          if(true) h+=`<div class="mode" role="group" aria-label="Tipo de série"><button type="button" data-act="mode" data-e="${ei}" data-m="reps" aria-pressed="${!e.fail}">Contar repetições</button><button type="button" data-act="mode" data-e="${ei}" data-m="fail" aria-pressed="${!!e.fail}">Até a falha</button></div>`;
+          if(true) h+=`<div class="ktype" role="group" aria-label="Tipo de carga">${[["B","Barra"],["H","Halter"],["M","Máquina"],["P","Polia"],["C","Corpo"]].map(([k,v])=>`<button type="button" data-act="ktype" data-e="${ei}" data-k="${k}" aria-pressed="${kindOf(e)===k}">${v}</button>`).join("")}</div>`;
+          if(canSide(kindOf(e))) h+=`<div class="sidetog" role="group" aria-label="Como o peso é anotado"><span class="muted">Peso:</span><button type="button" data-act="side" data-e="${ei}" data-v="0" aria-pressed="${!e.side}">Total</button><button type="button" data-act="side" data-e="${ei}" data-v="1" aria-pressed="${!!e.side}">Cada lado</button></div>`;
+          if(kd!=="C") h+=`<div class="lbrow"><button type="button" class="btn small ghost" data-act="lb2kg" data-e="${ei}">Converter lb → kg</button><span class="muted">Aparelho em libras? Anote os números do aparelho e toque aqui.</span></div>`;
+          h+=`</div>`; } }
       if(isS){
         h+=`<span class="kind">⏱ Por tempo</span><div class="sethead tset"><span>Série</span><span>Tempo</span><span>Cronômetro</span><span>Feito</span></div>`;
         e.sets.forEach((s,si)=>{ const t=s.sec||secOf(e);
@@ -943,6 +948,7 @@ function renderDlg(){
     <p class="muted" style="margin:0 0 12px;font-size:14px">Envie o print do treino do relógio (tela “Detalhes do exercício”) para preencher tudo sozinho, ou digite os valores. Preencha o que tiver.</p>
     <button type="button" class="btn ghost" style="width:100%;margin-bottom:10px" data-act="finprint" ${F.reading?"disabled":""}>${F.reading?"Lendo o print…":"⌚ Enviar print do treino"}</button>
     ${F.img?`<details class="bioprev" ${F.warn&&F.warn.length?"open":""}><summary>Ver print enviado</summary><img src="${F.img}" alt="Print do treino" class="bioimg"></details>`:""}
+    ${F.long?`<div class="biowarn"><b>O treino ficou aberto por ${fmtDur(F.appMin)}.</b> Se você pausou ou esqueceu o app aberto, confira o tempo abaixo. ${F.h*60+F.m!==F.appMin?`Já coloquei a sua duração média nesse treino (${fmtDur(F.h*60+F.m)}); ajuste se precisar ou envie o print do relógio.`:"Ajuste se precisar ou envie o print do relógio."}</div>`:""}
     ${F.msg?`<p style="font-size:14px;margin:6px 0">${esc(F.msg)}</p>`:""}
     ${F.warn&&F.warn.length?`<div class="biowarn"><b>Atenção, confira:</b><ul>${F.warn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     <div class="bgrid" style="margin:10px 0 0"><label class="f">Horas<input class="inp c" id="durH" type="number" inputmode="numeric" min="0" max="9" value="${v(F.h)}"></label><label class="f">Minutos<input class="inp c" id="durM" type="number" inputmode="numeric" min="0" max="59" value="${v(F.m)}"></label>
@@ -1337,7 +1343,10 @@ document.addEventListener("click", e=>{
       { const ex=a.ex[b.dataset.e], kd=kindOf(ex); if(s.ok && !ex.bw && !ex.fail && kd!=="S" && !String(s.reps||"").trim()){ const lo=lowReps(ex.r); if(lo){ s.reps=String(lo); const ri=b.parentNode.querySelector('input[data-f="reps"]'); if(ri) ri.value=s.reps; } } } if(s.ok) startTimer(a.ex[b.dataset.e].rest); save(); break; }
     case "restup": case "restdn": { const e=a.ex[b.dataset.e]; const cur=e.rest||main.settings.rest||90; const nv=Math.min(600,Math.max(15,cur+(A==="restup"?15:-15))); e.rest=nv; const pd=dayById(a.dayId); const px=pd&&pd.ex.find(x=>x.n===e.n); if(px) px.rest=nv; save(); render(); break; }
     case "side": { const e=a.ex[b.dataset.e]; const v=b.dataset.v==="1"; if(!!e.side===v) break; e.side=v; e.sets.forEach(s=>{ if(s.pre){ s.kg=""; s.pre=false; } }); prefill(e); const pd=dayById(a.dayId); const px=pd&&pd.ex.find(x=>x.id===e.pid)||pd&&pd.ex.find(x=>x.n===e.n); if(px) px.side=v; save(); render(); break; }
-    case "ktype": { const e=a.ex[b.dataset.e]; e.type=b.dataset.k; e.bw=false; e.sets.forEach(s=>{ if(e.type==="C"||s.pre){ s.kg=""; s.pre=false; } }); prefill(e); const pd=dayById(a.dayId); const px=pd&&pd.ex.find(x=>x.n===e.n); if(px){ px.type=e.type; px.bw=false; } save(); render(); break; }
+    case "cfg": { ui.cfgOpen=ui.cfgOpen||{}; ui.cfgOpen[b.dataset.e]=!ui.cfgOpen[b.dataset.e]; render(); break; }
+    case "lb2kg": { const e=a.ex[b.dataset.e]; let n=0; e.sets.forEach(x=>{ const v=num(x.kg); if(v!=null && !x.pre){ x.kg=String(Math.round(v*0.45359237*10)/10).replace(".",","); n++; } }); save(); render(); setStatus(n?`${n} série${n>1?"s":""} convertida${n>1?"s":""} de lb para kg (1 lb = 0,4536 kg).`:"Digite primeiro os pesos em lb nas séries e depois toque em converter."); break; }
+    case "ktype": { if(!b.dataset.ok){ const e0=a.ex[b.dataset.e], nk=b.dataset.k, hist=new Set(); sessions.forEach(ss=>ss.ex.forEach(x=>{ if(norm(x.n)===norm(e0.n) && x.sets.length) hist.add(kindOf(x)); })); if(hist.size && !hist.has(nk) && kindOf(e0)!==nk){ const was=[...hist].map(k=>KINDS[k]).join(" / "); askConfirm(`Mudar para ${KINDS[nk]}?`, `Você sempre registrou este exercício como ${was}. Os recordes e a evolução ficam separados por tipo de carga, então só mude se fez de outro jeito mesmo.`, "Mudar").then(ok=>{ if(ok){ b.dataset.ok="1"; b.click(); delete b.dataset.ok; } }); break; } }
+      const e=a.ex[b.dataset.e]; e.type=b.dataset.k; e.bw=false; e.sets.forEach(s=>{ if(e.type==="C"||s.pre){ s.kg=""; s.pre=false; } }); prefill(e); const pd=dayById(a.dayId); const px=pd&&pd.ex.find(x=>x.n===e.n); if(px){ px.type=e.type; px.bw=false; } save(); render(); break; }
     case "step": { const e=a.ex[b.dataset.e], s=e.sets[b.dataset.s], f=b.dataset.f, d=+b.dataset.d;
       const step = f==="kg" ? (main.settings.kgStep||5) : (main.settings.repStep||1);
       let cur=num(s[f]); if(cur==null) cur = f==="reps" ? (parseInt(e.r)||0) - (d>0?step:-step) : 0;
@@ -1345,7 +1354,7 @@ document.addEventListener("click", e=>{
       const inp=b.parentNode.querySelector("input"); if(inp) inp.value=s[f]; save(); break; }
     case "mode": { const e=a.ex[b.dataset.e]; e.fail = b.dataset.m==="fail"; const pd=dayById(a.dayId); const px=pd&&pd.ex.find(x=>x.n===e.n); if(px) px.fail=e.fail; save(); render(); break; }
     case "addset": { const e=a.ex[b.dataset.e]; const last=e.sets[e.sets.length-1]||{}; e.sets.push({kg:last.kg||"",reps:"",ok:false}); save(); render(); break; }
-    case "finish": { const m=Math.max(1,Math.round((Date.now()-a.startedAt)/60000)); ui.finishAsk={h:Math.floor(m/60), m:m%60, appMin:m}; renderDlg(); break; }
+    case "finish": { const m=Math.max(1,Math.round((Date.now()-a.startedAt)/60000)); let use=m, long=false; if(m>120){ long=true; const est=estDur(a.dayId,a.dayName); if(est&&est.min<m) use=Math.round(est.min); } ui.finishAsk={h:Math.floor(use/60), m:use%60, appMin:m, long}; renderDlg(); break; }
     case "finprint": finRead(); document.getElementById("finFile").click(); break;
     case "dlgback": ui.finishAsk=null; renderDlg(); break;
     case "dlgskip": ui.finishAsk=null; renderDlg(); doFinish(null); break;
