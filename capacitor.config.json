@@ -1,0 +1,6 @@
+{
+  "appId": "com.juliogabriel.meutreino",
+  "appName": "Meu Treino",
+  "webDir": "www",
+  "android": { "backgroundColor": "#101417" }
+}
