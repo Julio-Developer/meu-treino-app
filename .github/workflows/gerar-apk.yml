@@ -37,33 +37,13 @@ jobs:
         continue-on-error: true
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#101417' --iconBackgroundColorDark '#101417' --splashBackgroundColor '#101417' --splashBackgroundColorDark '#101417'
 
-      - name: Versão, permissões e assinatura fixa
+      - name: Versão, permissões, Health Connect e assinatura
         env:
           SENHA_CHAVE: ${{ secrets.SENHA_CHAVE }}
         run: |
           if [ -z "$SENHA_CHAVE" ]; then echo "::error::Falta o segredo SENHA_CHAVE (Settings > Secrets and variables > Actions)."; exit 1; fi
-          N=${{ github.run_number }}
-          sed -i "s/versionCode 1$/versionCode $N/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.$N\"/" android/app/build.gradle
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />#' android/app/src/main/AndroidManifest.xml
+          python3 scripts/configurar-android.py ${{ github.run_number }}
           cp keystore/meutreino.keystore android/app/meutreino.keystore
-          cat >> android/app/build.gradle <<'GRADLE'
-
-          android {
-              signingConfigs {
-                  fixa {
-                      storeFile file('meutreino.keystore')
-                      storePassword System.getenv('SENHA_CHAVE')
-                      keyAlias 'meutreino'
-                      keyPassword System.getenv('SENHA_CHAVE')
-                  }
-              }
-              buildTypes {
-                  debug { signingConfig signingConfigs.fixa }
-              }
-          }
-          GRADLE
-          grep -n "versionCode\|versionName" android/app/build.gradle
 
       - name: Compilar APK
         working-directory: android
