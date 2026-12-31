@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FFFFFF</color>
+    <color name="w_ink">#14181B</color>
+    <color name="w_muted">#5E6B74</color>
+    <color name="w_accent">#1E4FD0</color>
+    <color name="w_on_accent">#FFFFFF</color>
+    <color name="w_ok">#1E9A5A</color>
+    <color name="w_danger">#D23A2A</color>
+    <color name="w_line">#DCE2E6</color>
+    <color name="w_track">#E6EBEF</color>
+    <string name="w_hoje_desc">Treino do dia e botão para começar</string>
+    <string name="w_semana_desc">Dias da semana treinados e sequência</string>
+    <string name="w_nivel_desc">Nível, XP e próxima conquista</string>
+</resources>

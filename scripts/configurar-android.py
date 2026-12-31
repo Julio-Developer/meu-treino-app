@@ -64,4 +64,47 @@ if "ACTION_SHOW_PERMISSIONS_RATIONALE" not in ms:
         </activity-alias>
     </application>""", 1)
 m.write_text(ms)
+
+# ---- código nativo: Now Bar (Live Updates) e widgets
+import shutil
+nat = pathlib.Path(__file__).resolve().parent.parent / "native"
+pkg = root / "app/src/main/java/com/juliogabriel/meutreino"
+for f in (nat / "java").glob("*.java"):
+    shutil.copy(f, pkg / f.name)
+res = root / "app/src/main/res"
+for d in (nat / "res").iterdir():
+    (res / d.name).mkdir(parents=True, exist_ok=True)
+    for f in d.iterdir():
+        shutil.copy(f, res / d.name / f.name)
+ma = pkg / "MainActivity.java"
+ma.write_text("""package com.juliogabriel.meutreino;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(LivePlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+""")
+ms = m.read_text()
+if "POST_PROMOTED_NOTIFICATIONS" not in ms:
+    ms = ms.replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />', 1)
+if 'android:scheme="meutreino"' not in ms:
+    ms = re.sub(r'(<activity[^>]*android:name="\.MainActivity"[^>]*>)',
+                r'\1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="meutreino" />\n            </intent-filter>', ms, count=1, flags=re.S)
+if "WidgetHoje" not in ms:
+    rx = ""
+    for name, info, label in [("WidgetHoje","widget_hoje_info","Treino de hoje"),("WidgetSemana","widget_semana_info","Semana e sequência"),("WidgetNivel","widget_nivel_info","Nível e XP")]:
+        rx += f"""        <receiver android:name=".{name}" android:exported="false" android:label="{label}">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />
+        </receiver>
+"""
+    rx += '        <receiver android:name=".LiveReceiver" android:exported="false" />\n'
+    ms = ms.replace("</application>", rx + "    </application>", 1)
+m.write_text(ms)
 print("Android configurado: versão 1.0." + N)

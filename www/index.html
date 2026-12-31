@@ -378,7 +378,21 @@ const LS_MAIN="meutreino-main-v2", LS_SESS="meutreino-sess-v2";
 let db=null, uidUser=null, mainRef=null, saveT=null, writing=false, again=false;
 function lsSave(){ try{ localStorage.setItem(LS_MAIN, JSON.stringify(main)); localStorage.setItem(LS_SESS, JSON.stringify(sessions)); }catch(_){} }
 let lastSent=null, lastSentAt=0, pendingSave=false;
-function save(){ lsSave(); pendingSave=true; clearTimeout(saveT); saveT=setTimeout(flush,600); }
+function save(){ lsSave(); pendingSave=true; clearTimeout(saveT); saveT=setTimeout(flush,600); clearTimeout(window.__wT); window.__wT=setTimeout(()=>{ try{ syncWidgets(); }catch(_){} },1500); }
+function widgetData(){ const g=computeGame(), t=today(), L=g.lvl, a=lvlStart(L), b=lvlStart(L+1);
+  const trained=new Set(sessions.map(x=>x.date)), exc=new Set((main.excused||[]).map(x=>x.date)), wk=weekKey(t), days=[];
+  const strip=n=>String(n||"").replace(/^[^:]{3,14}:\s*/,"");
+  for(let i=0;i<14;i++){ const d=addDays(wk,i), pid=plannedFor(d), p=pid?dayById(pid):null; let st;
+    if(trained.has(d)) st="done"; else if(!p) st="rest"; else if(d<t) st=exc.has(d)?"exc":"miss"; else st="todo";
+    const o={date:d, st, title:p?strip(p.name):""};
+    if(p){ const e=estDur(p.id,p.name); o.sub=`${(p.ex||[]).length} exercícios${e?` · ~${fmtDur(e.min)}`:""}`; }
+    if(st==="done"){ const ss=sessions.filter(x=>x.date===d); const s0=ss[ss.length-1]; o.title=strip(s0.dayName); o.doneSub=`Treino feito${s0.dur||s0.min?` · ${fmtDur(s0.dur||s0.min)}`:""}${s0.kcal?` · ${s0.kcal} kcal`:""}`; }
+    days.push(o); }
+  const W=g.cur&&g.cur.W, nx=badgeProgress(g)[0], A=main.active;
+  let active=null; if(A){ const ls=liveState(); active={title:strip(A.dayName), sub:`${ls.done} de ${ls.total} séries`}; }
+  return {v:1, at:Date.now(), week:wk, days, streak:g.ds.cur||0, wkDone:W?W.sess.length:0, wkGoal:weekGoal(), wkXp:W?W.xp:0, lvl:L, title:titleOf(L), xpIn:g.xp-a, xpNeed:b-a, next:nx?`Próxima: ${nx.b[1]} ${nx.b[2]} · ${Math.round(nx.p*100)}%`:"", active}; }
+let lastWidget="";
+function syncWidgets(){ const N=natP(); if(!N) return; const d=widgetData(), k=JSON.stringify(Object.assign({},d,{at:0})); if(k===lastWidget) return; lastWidget=k; N.widgets({data:JSON.stringify(d)}).catch(()=>{}); }
 async function flush(){
   if(!mainRef) return;
   if(writing){ again=true; return; }
@@ -1420,7 +1434,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.18";
+const APP_VERSION="1.0.19";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1444,7 +1458,21 @@ function ongoingText(){ const a=main.active; if(!a) return null;
   else { const k=cur.sets.filter(x=>x.ok).length+1; body=`${cur.n} · série ${k} de ${cur.sets.length}`;
     body+= (tInt&&tEnd>Date.now()) ? ` · ⏱ descanso até ${hh(new Date(tEnd))}` : " · 💪 em série"; }
   return {title:`🏋️ ${a.dayName} · ${done}/${tot} séries`, body}; }
+function natP(){ try{ const C=window.Capacitor; if(!C||!C.isNativePlatform||!C.isNativePlatform()) return null; if(C.Plugins&&C.Plugins.MeuTreino) return C.Plugins.MeuTreino; if(!(C.PluginHeaders||[]).some(h=>h.name==="MeuTreino")) return null; return window.__mt||(window.__mt=C.registerPlugin("MeuTreino")); }catch(_){ return null; } }
+function liveState(){ const a=main.active; if(!a) return null;
+  const segs=a.ex.map(e=>Math.max(1,e.sets.length)), done=a.ex.reduce((t,e)=>t+e.sets.filter(x=>x.ok).length,0), tot=segs.reduce((t,n)=>t+n,0);
+  const cur=a.ex.find(e=>e.sets.some(x=>!x.ok)), resting=!!(tInt&&tEnd>Date.now());
+  let text, crit;
+  if(!cur){ text="Todas as séries feitas · toque para concluir"; crit="Fim"; }
+  else { const k=cur.sets.filter(x=>x.ok).length+1; text=`${cur.n} · série ${k} de ${cur.sets.length}`; crit=`${k}/${cur.sets.length}`; }
+  const title=a.dayName.replace(/^[^:]{3,14}:\s*/,"");
+  return {title, text: resting?`Próximo: ${text}`:text, critical:crit, start:a.startedAt, restEnd:resting?tEnd:0, segs, done, total:tot, after:{text:cur?`💪 Hora da série · ${text}`:text, critical:crit}}; }
 async function updOngoing(force){ const LN=cap("LocalNotifications"); if(!LN) return;
+  const N=natP();
+  if(N){ const st=(main.settings.ongoing!==false)?liveState():null, key=st?JSON.stringify(st):"";
+    if(!force && key===lastOngoing) return; lastOngoing=key;
+    try{ if(!st){ await N.liveStop(); return; } if(!(await askNotif())) return; try{ LN.cancel({notifications:[{id:7002}]}); }catch(_){} const r=await N.live(st); ui.livePromo=r&&r.promotable; }catch(_){}
+    return; }
   const t=(main.settings.ongoing!==false)?ongoingText():null, key=t?t.title+"|"+t.body:"";
   if(!force && key===lastOngoing) return; lastOngoing=key;
   try{ if(!t){ await LN.cancel({notifications:[{id:7002}]}); return; } if(!(await askNotif())) return;
@@ -1504,7 +1532,7 @@ function viewConfig(){
     <div class="bgrid" style="margin:8px 0 0"><label class="f">Tipo de som${sel("beeptone",[["classico","Clássico"],["apito","Apito"],["sino","Sino"],["digital","Digital"]],S.beepTone||"classico")}</label><label class="f">Volume${sel("beepvol",[["normal","Normal"],["alto","Alto"],["maximo","Máximo"]],S.beepVol||"alto")}</label></div>
     <button type="button" class="btn small ghost" data-act="testbeep">▶ Testar som</button>
     ${chk("vibrate",S.vibrate!==false,"Vibrar ao confirmar série e no fim do descanso")}
-    ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Notificação fixa durante o treino","Mostra o exercício, a série e se você está em descanso."):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
+    ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Treino ao vivo na Now Bar","Mostra o exercício, a série e a contagem do descanso na Now Bar, na tela de bloqueio e na barra de status.")+(natP()?`<div class="cfgline"><span class="cfgsum">${ui.livePromo===false?"A Now Bar está desligada para o app.":"Se o treino não aparecer na Now Bar, libere as notificações ao vivo do app."}</span><button type="button" class="link" data-act="livecfg">Abrir ajuste</button></div>`:""):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
   h+=`<div class="card"><b>🗓️ Semana padrão</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Escolha o treino de cada dia, ou descanso. Para mudar só um dia desta semana, use o ⇄ em "Esta semana", na Início.</p>${[1,2,3,4,5,6,0].map(wd=>{ const cur=main.days.find(x=>dayWeekday(x)===wd); return `<label class="wdrow"><span>${WD[wd].replace(/^./,c=>c.toUpperCase())}</span><select class="inp" data-bind="weekday" data-wd="${wd}"><option value="">🛌 Descanso</option>${main.days.map(x=>`<option value="${x.id}" ${cur&&cur.id===x.id?"selected":""}>${esc(x.name.replace(/^[^:]+:\s*/,""))}</option>`).join("")}</select></label>`; }).join("")}</div>`;
   h+=`<div class="card"><b>🏋️ Treino</b>
     ${chk("wake",S.wake!==false,"Manter a tela acesa durante o treino")}
@@ -1626,7 +1654,13 @@ function handleBack(){
   if(ui.tab!=="inicio"){ location.hash="#inicio"; return; }
   const A=cap("App"); if(A) A.minimizeApp();
 }
-setTimeout(()=>{ const A=cap("App"); if(A) try{ A.addListener("backButton", handleBack); }catch(_){} },0);
+setTimeout(()=>{ const A=cap("App"); if(A) try{ A.addListener("backButton", handleBack); A.addListener("appUrlOpen", e=>handleDeep(e&&e.url)); A.getLaunchUrl().then(r=>{ if(r&&r.url) handleDeep(r.url); }).catch(()=>{}); A.addListener("resume", ()=>{ try{ syncWidgets(); updOngoing(true); }catch(_){} }); }catch(_){} try{ syncWidgets(); }catch(_){} },0);
+let lastDeep="";
+function handleDeep(url){ if(!url||!/^meutreino:/.test(url)) return; const r=url.replace(/^meutreino:\/\//,"").split(/[?#]/)[0];
+  if(url===lastDeep && Date.now()-(window.__dl||0)<1500) return; lastDeep=url; window.__dl=Date.now();
+  if(r==="start"){ if(!main.active){ const p=plannedFor(today()); if(p&&dayById(p)) startWorkout(p); } location.hash="#treinar"; return; }
+  if(r==="treinar"){ location.hash="#treinar"; return; }
+  location.hash="#inicio"; }
 /* ===== rotas ===== */
 function route(){ let t=location.hash.slice(1); if(t.startsWith("sessao=")){ ui.sessId=t.slice(7); t="sessao"; } ui.tab=["inicio","treinar","treinos","corpo","tarefas","config","historico","sessao","relogio"].includes(t)?t:"inicio"; ui.enter=true; render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", route);
@@ -1670,6 +1704,7 @@ document.addEventListener("click", e=>{
     case "fincfm": { const m=Math.max(1,Math.round((Date.now()-a.startedAt)/60000)); let use=m, long=false; if(m>120){ long=true; const est=estDur(a.dayId,a.dayName); if(est&&est.min<m) use=Math.round(est.min); } ui.finConf=null; ui._finLong={use,long}; doFinish(long?use:null); break; }
     case "finprint": finRead(); document.getElementById("finFile").click(); break;
     case "dlgback": ui.finConf=null; ui.finishAsk=null; renderDlg(); break;
+    case "livecfg": { const N=natP(); if(N) N.openPromotionSettings().catch(()=>setStatus("Abra Configurações → Notificações → Notificações ao vivo e ative o Meu Treino.")); break; }
     case "resclose": ui.result=null; ui.finishAsk=null; renderDlg(); render(); break;
     case "resopen": ui.result=null; ui.finishAsk=null; renderDlg(); break;
     case "wopen": finRead(); ui.finishAsk.open=true; ui.finishAsk.saved=false; renderDlg(); break;
