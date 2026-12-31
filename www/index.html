@@ -1434,7 +1434,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.20";
+const APP_VERSION="1.0.21";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1466,7 +1466,8 @@ function liveState(){ const a=main.active; if(!a) return null;
   if(!cur){ text="Todas as séries feitas · toque para concluir"; crit="Fim"; }
   else { const k=cur.sets.filter(x=>x.ok).length+1; text=`${cur.n} · série ${k} de ${cur.sets.length}`; crit=`${k}/${cur.sets.length}`; }
   const title=a.dayName.replace(/^[^:]{3,14}:\s*/,"");
-  return {title, text: resting?`Próximo: ${text}`:text, critical:crit, start:a.startedAt, restEnd:resting?tEnd:0, segs, done, total:tot, after:{text:cur?`💪 Hora da série · ${text}`:text, critical:crit}}; }
+  const exN=cur?cur.n:"", setT=cur?`Série ${cur.sets.filter(x=>x.ok).length+1} de ${cur.sets.length}`:"Todas as séries feitas";
+  return {title, ex:exN, set:setT, allDone:!cur, mode:main.settings.nowbar||"samsung", text: resting?`Próximo: ${text}`:text, critical:crit, start:a.startedAt, restEnd:resting?tEnd:0, segs, done, total:tot, after:{text:cur?`💪 Hora da série · ${text}`:text, critical:crit}}; }
 async function updOngoing(force){ const LN=cap("LocalNotifications"); if(!LN) return;
   const N=natP();
   if(N){ const st=(main.settings.ongoing!==false)?liveState():null, key=st?JSON.stringify(st):"";
@@ -1532,7 +1533,7 @@ function viewConfig(){
     <div class="bgrid" style="margin:8px 0 0"><label class="f">Tipo de som${sel("beeptone",[["classico","Clássico"],["apito","Apito"],["sino","Sino"],["digital","Digital"]],S.beepTone||"classico")}</label><label class="f">Volume${sel("beepvol",[["normal","Normal"],["alto","Alto"],["maximo","Máximo"]],S.beepVol||"alto")}</label></div>
     <button type="button" class="btn small ghost" data-act="testbeep">▶ Testar som</button>
     ${chk("vibrate",S.vibrate!==false,"Vibrar ao confirmar série e no fim do descanso")}
-    ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Treino ao vivo na Now Bar","Mostra o exercício, a série e a contagem do descanso na Now Bar, na tela de bloqueio e na barra de status.")+(natP()?`<div class="cfgline"><span class="cfgsum">${ui.livePromo===false?"A Now Bar está desligada para o app.":"Se o treino não aparecer na Now Bar, libere as notificações ao vivo do app."}</span><button type="button" class="link" data-act="livecfg">Abrir ajuste</button></div>`:""):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
+    ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Treino ao vivo na Now Bar","Mostra o exercício, a série e a contagem do descanso na Now Bar, na tela de bloqueio e na barra de status.")+(natP()?`<div class="cfgline"><span class="cfgsum">${ui.livePromo===false?"A Now Bar está desligada para o app.":"Se o treino não aparecer na Now Bar, libere as notificações ao vivo do app."}</span><button type="button" class="link" data-act="livecfg">Abrir ajuste</button></div><div class="cfgline"><span class="cfgsum">Visual da Now Bar: <b>${(S.nowbar||"samsung")==="samsung"?"completo (Samsung)":"simples (Android)"}</b></span><button type="button" class="link" data-act="nbmode">Trocar</button></div>`:""):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
   h+=`<div class="card"><b>🗓️ Semana padrão</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Escolha o treino de cada dia, ou descanso. Para mudar só um dia desta semana, use o ⇄ em "Esta semana", na Início.</p>${[1,2,3,4,5,6,0].map(wd=>{ const cur=main.days.find(x=>dayWeekday(x)===wd); return `<label class="wdrow"><span>${WD[wd].replace(/^./,c=>c.toUpperCase())}</span><select class="inp" data-bind="weekday" data-wd="${wd}"><option value="">🛌 Descanso</option>${main.days.map(x=>`<option value="${x.id}" ${cur&&cur.id===x.id?"selected":""}>${esc(x.name.replace(/^[^:]+:\s*/,""))}</option>`).join("")}</select></label>`; }).join("")}</div>`;
   h+=`<div class="card"><b>🏋️ Treino</b>
     ${chk("wake",S.wake!==false,"Manter a tela acesa durante o treino")}
@@ -1656,6 +1657,13 @@ function handleBack(){
 }
 setTimeout(()=>{ const A=cap("App"); if(A) try{ A.addListener("backButton", handleBack); A.addListener("appUrlOpen", e=>handleDeep(e&&e.url)); A.getLaunchUrl().then(r=>{ if(r&&r.url) handleDeep(r.url); }).catch(()=>{}); A.addListener("resume", ()=>{ try{ syncWidgets(); updOngoing(true); }catch(_){} }); }catch(_){} try{ syncWidgets(); }catch(_){} },0);
 let lastDeep="";
+function liveAct(act){ if(!act||!main.active) return; const hid=document.visibilityState==="hidden";
+  if(act==="skip"){ stopTimer(); return; }
+  if(act==="plus"){ if(tInt){ tEnd+=30000; lastCount=null; tick(); if(hid) schedRestNotif(); updOngoing(true); } return; }
+  if(act==="ok"){ const a=main.active, ei=a.ex.findIndex(e=>e.sets.some(x=>!x.ok)); if(ei<0) return; const si=a.ex[ei].sets.findIndex(x=>!x.ok);
+    const go=()=>{ const btn=document.querySelector(`.ok[data-e="${ei}"][data-s="${si}"]`); if(btn){ btn.click(); setTimeout(()=>{ if(document.visibilityState==="hidden") schedRestNotif(); updOngoing(true); },400); } };
+    if(ui.tab!=="treinar"){ location.hash="#treinar"; setTimeout(go,250); } else go(); } }
+setTimeout(()=>{ const N=natP(); if(!N) return; try{ N.addListener("liveAction", e=>liveAct(e&&e.action)); }catch(_){} const pend=()=>N.pendingAction().then(r=>{ if(r&&r.action) setTimeout(()=>liveAct(r.action),300); }).catch(()=>{}); pend(); const A=cap("App"); if(A) try{ A.addListener("resume", pend); }catch(_){} },50);
 function handleDeep(url){ if(!url||!/^meutreino:/.test(url)) return; const r=url.replace(/^meutreino:\/\//,"").split(/[?#]/)[0];
   if(url===lastDeep && Date.now()-(window.__dl||0)<1500) return; lastDeep=url; window.__dl=Date.now();
   if(r==="start"){ if(!main.active){ const p=plannedFor(today()); if(p&&dayById(p)) startWorkout(p); } location.hash="#treinar"; return; }
@@ -1704,6 +1712,7 @@ document.addEventListener("click", e=>{
     case "fincfm": { const m=Math.max(1,Math.round((Date.now()-a.startedAt)/60000)); let use=m, long=false; if(m>120){ long=true; const est=estDur(a.dayId,a.dayName); if(est&&est.min<m) use=Math.round(est.min); } ui.finConf=null; ui._finLong={use,long}; doFinish(long?use:null); break; }
     case "finprint": finRead(); document.getElementById("finFile").click(); break;
     case "dlgback": ui.finConf=null; ui.finishAsk=null; renderDlg(); break;
+    case "nbmode": main.settings.nowbar=(main.settings.nowbar||"samsung")==="samsung"?"simples":"samsung"; save(); updOngoing(true); render(); setStatus(main.settings.nowbar==="samsung"?"Now Bar no visual completo da Samsung.":"Now Bar no visual simples do Android."); break;
     case "livecfg": { const N=natP(); if(N) N.openPromotionSettings().catch(()=>setStatus("Abra Configurações → Notificações → Notificações ao vivo e ative o Meu Treino.")); break; }
     case "resclose": ui.result=null; ui.finishAsk=null; renderDlg(); render(); break;
     case "resopen": ui.result=null; ui.finishAsk=null; renderDlg(); break;

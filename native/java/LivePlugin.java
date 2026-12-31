@@ -14,6 +14,29 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /** Ponte JS ⇄ nativo: notificação ao vivo do treino (Now Bar / Live Updates) e dados dos widgets. */
 @CapacitorPlugin(name = "MeuTreino")
 public class LivePlugin extends Plugin {
+    static LivePlugin inst;
+
+    @Override public void load() { inst = this; }
+
+    /** Entrega um toque nos botões da notificação para o app (se ele estiver aberto). */
+    static boolean deliver(String act) {
+        LivePlugin p = inst;
+        if (p == null || p.getBridge() == null) return false;
+        JSObject o = new JSObject();
+        o.put("action", act);
+        p.notifyListeners("liveAction", o);
+        return true;
+    }
+
+    @PluginMethod
+    public void pendingAction(PluginCall call) {
+        android.content.SharedPreferences sp = getContext().getSharedPreferences(LiveNotif.PREFS, Context.MODE_PRIVATE);
+        String a = sp.getString("pending", null);
+        sp.edit().remove("pending").apply();
+        JSObject r = new JSObject();
+        r.put("action", a);
+        call.resolve(r);
+    }
 
     @PluginMethod
     public void live(PluginCall call) {

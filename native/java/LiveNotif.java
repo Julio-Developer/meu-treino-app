@@ -62,6 +62,12 @@ public class LiveNotif {
         }
     }
 
+    static PendingIntent actionIntent(Context c, String act) {
+        Intent i = new Intent(c, LiveReceiver.class);
+        i.setAction("meutreino." + act);
+        return PendingIntent.getBroadcast(c, act.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static PendingIntent alarmIntent(Context c) {
         Intent i = new Intent(c, LiveReceiver.class);
         return PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -134,12 +140,43 @@ public class LiveNotif {
         } else {
             b.setProgress(Math.max(1, s.optInt("total", 1)), s.optInt("done", 0), false);
         }
+        // botões: marcar série / pular descanso / +30 s
+        boolean allDone = s.optBoolean("allDone", false);
+        android.graphics.drawable.Icon ic = android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_stat_live);
+        if (resting) {
+            b.addAction(new Notification.Action.Builder(ic, "Pular descanso", actionIntent(c, "skip")).build());
+            b.addAction(new Notification.Action.Builder(ic, "+30 s", actionIntent(c, "plus")).build());
+        } else if (!allDone) {
+            b.addAction(new Notification.Action.Builder(ic, "✓ Série feita", actionIntent(c, "ok")).build());
+        }
+
         android.os.Bundle ex = new android.os.Bundle();
         ex.putBoolean("android.requestPromotedOngoing", true);
-        // Samsung (One UI 8.5+ / 9): sem estes dois extras, o One UI não leva Live Updates de terceiros para a Now Bar
         if (Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
-            ex.putBoolean("android.ongoingActivityNoti.automation", true);
-            ex.putString("android.ongoingActivityNoti.automationPackage", c.getPackageName());
+            String mode = s.optString("mode", "samsung");
+            String P = "android.ongoingActivityNoti.";
+            if ("samsung".equals(mode)) {
+                // visual completo da Samsung (card na tela de bloqueio, chip e Now Bar)
+                String ex1 = s.optString("ex", ""), set = s.optString("set", "");
+                ex.putInt(P + "style", 1);
+                ex.putString(P + "primaryInfo", resting ? "Descanso" : (ex1.isEmpty() ? s.optString("title") : ex1));
+                ex.putString(P + "secondaryInfo", resting ? ("Próximo: " + (ex1.isEmpty() ? "" : ex1 + " · ") + set) : set);
+                ex.putString(P + "nowbarPrimaryInfo", resting ? "Descanso" : (set.isEmpty() ? s.optString("title") : set));
+                ex.putString(P + "nowbarSecondaryInfo", resting ? ex1 : ex1);
+                ex.putString(P + "chipExpandedText", resting ? "Descanso" : set);
+                ex.putParcelable(P + "chipIcon", ic);
+                ex.putParcelable(P + "nowbarIcon", ic);
+                ex.putInt(P + "chipBgColor", Color.parseColor("#3D6BF5"));
+                ex.putInt(P + "progress", s.optInt("done", 0));
+                ex.putInt(P + "progressMax", Math.max(1, s.optInt("total", 1)));
+                ex.putInt(P + "actionType", 1);
+                ex.putInt(P + "actionPrimarySet", 0);
+                ex.putString("android.substName", "Meu Treino");
+            } else {
+                // modo simples: Live Update padrão do Android + liberação da Samsung
+                ex.putBoolean(P + "automation", true);
+                ex.putString(P + "automationPackage", c.getPackageName());
+            }
         }
         b.addExtras(ex);
 
