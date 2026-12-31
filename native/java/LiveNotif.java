@@ -129,17 +129,18 @@ public class LiveNotif {
                 ps.setStyledByProgress(true);
                 ps.setProgress(Math.min(s.optInt("done", 0), total > 0 ? total : 100));
                 b.setStyle(ps);
-                if (!resting && critical != null && !critical.isEmpty()) {
-                    try { Notification.Builder.class.getMethod("setShortCriticalText", String.class).invoke(b, critical); } catch (Throwable ignored) {}
-                }
                 try { Notification.Builder.class.getMethod("setRequestPromotedOngoing", boolean.class).invoke(b, true); } catch (Throwable ignored) {}
             } catch (Throwable ignored) {}
         } else {
             b.setProgress(Math.max(1, s.optInt("total", 1)), s.optInt("done", 0), false);
         }
-        // compatibilidade com o formato antigo de "Live Notifications" da Samsung (One UI 7)
         android.os.Bundle ex = new android.os.Bundle();
         ex.putBoolean("android.requestPromotedOngoing", true);
+        // Samsung (One UI 8.5+ / 9): sem estes dois extras, o One UI não leva Live Updates de terceiros para a Now Bar
+        if (Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
+            ex.putBoolean("android.ongoingActivityNoti.automation", true);
+            ex.putString("android.ongoingActivityNoti.automationPackage", c.getPackageName());
+        }
         b.addExtras(ex);
 
         try { c.getSystemService(NotificationManager.class).notify(ID, b.build()); } catch (SecurityException ignored) {}
