@@ -314,6 +314,34 @@ details>summary{transition:color .2s}
 .watchsum span{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}
 .watchok{color:var(--ok);font-weight:700;font-size:13.5px;margin:6px 0 0;animation:fadein .3s}
 .resnext{font-size:13px;color:var(--muted);margin:0 0 8px}
+.plancard{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface));border-radius:18px;padding:14px;margin:6px 0 12px}
+.pname{font-size:20px;font-weight:800;line-height:1.2;margin:2px 0}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pstats div{background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.pstats b{display:block;font-size:18px}.pstats span{font-size:11.5px;color:var(--muted)}
+.wkstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0 0 10px}
+.wkd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;min-width:0;touch-action:manipulation;position:relative}
+.wkd .wl{font-size:11.5px;color:var(--muted);font-weight:600}.wkd .wn{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wkd.rest{background:transparent;border-style:dashed}
+.wkd.today::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.wkd.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+.wkd.on .wl{color:var(--accent)}
+.mpanel{animation:fadein .2s}
+.restbox{text-align:center;padding:16px 6px 6px}.restbox b{display:block;font-size:17px;margin:4px 0}.restbox p{margin:6px 0;font-size:13.5px}
+.gchips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.gchips span{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.mxlist{border-top:1px solid var(--line)}
+.mxrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:10px 2px;touch-action:manipulation}
+.mxn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--line) 70%,var(--surface));color:var(--muted)}
+.mxi{flex:1;min-width:0}.mxi b{display:block;font-size:14.5px}.mxi small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.mxc{flex:none;color:var(--muted);font-size:11px}
+.mxrow.op{border-bottom:0}.mxrow.op .mxn{background:var(--accent);color:#fff}
+.mxed{border-bottom:1px solid var(--line);padding:0 0 8px;animation:fadein .2s}.mxed .edex{border-top:0;padding-top:0}
+.avrow{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;border-radius:12px;padding:10px 12px;margin-top:6px}.avrow small{color:var(--muted)}.avrow.on{border-color:var(--accent)}
+.vbars{display:grid;gap:7px;margin-top:8px}.vb{display:grid;grid-template-columns:118px 1fr 26px;align-items:center;gap:8px;font-size:13px}.vg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vb b{text-align:right;font-variant-numeric:tabular-nums}
+.vt{position:relative;height:10px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,var(--bg))}.vt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.vt i.vok{background:var(--ok)}.vt i.vlow{background:var(--warn)}.vt i.vhigh{background:var(--accent)}
+.vt em{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--muted);opacity:.5}
+.pldates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.pldates .f{min-width:0}.pldates .inp{min-width:0;width:100%}
+.plrow{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}.plrow.act{border-color:var(--accent)}
+.pltag{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--muted)}.plrow.act .pltag{background:var(--accent);color:#fff}
+
 .hclist{margin:6px 0 4px;display:grid;gap:6px}
 .hcopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 10px;font:inherit;touch-action:manipulation}
 .hcopt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
@@ -680,14 +708,10 @@ function viewTreinar(){
   return h;
 }
 
-function viewTreinos(){
-  let h=`<h1>Montar treinos</h1><p class="sub">Crie seus dias de treino e os exercícios de cada um.</p>`;
-  main.days.forEach((d,di)=>{
-    const open = ui.openDay===d.id;
-    h+=`<div class="card"><div class="row between"><button type="button" class="link grow" style="text-align:left;color:var(--ink);font-family:var(--display);font-size:21px" data-act="toggleday" data-day="${d.id}" aria-expanded="${open}">${esc(d.name)||"Sem nome"}</button><span class="muted" style="font-size:14px">${d.ex.length} exerc. ${open?"▲":"▼"}</span></div>`;
-    if(open){
-      h+=`<label class="f" style="margin-top:8px">Nome do dia<input class="inp" value="${esc(d.name)}" data-bind="dayname" data-day="${d.id}"></label>`;
-      d.ex.forEach((e,ei)=>{
+/* ===== Montar: semana, planos e volume ===== */
+const stripWd = n => String(n||"").replace(/^[^:]{3,14}:\s*/,"");
+const WDL=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function exEditor(d,e,ei){ let h=""; 
         h+=`<div class="edex"><div class="row"><input class="inp grow" value="${esc(e.n)}" placeholder="Nome do exercício" data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="n" aria-label="Nome do exercício">
           <button type="button" class="iconbtn" data-act="exup" data-day="${d.id}" data-ex="${e.id}" aria-label="Subir" ${ei===0?"disabled":""}>↑</button>
           <button type="button" class="iconbtn" data-act="exdown" data-day="${d.id}" data-ex="${e.id}" aria-label="Descer" ${ei===d.ex.length-1?"disabled":""}>↓</button>
@@ -699,16 +723,74 @@ function viewTreinos(){
           <label class="f" style="margin-top:8px">Dica (opcional)<input class="inp" value="${esc(e.t)}" data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="t"></label>
           <label class="f" style="margin-top:8px">Tipo de carga<select class="inp" data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="type">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${kindOf(e)===k?"selected":""}>${v}</option>`).join("")}</select></label>
           ${kindOf(e)==="S"?`<label class="f" style="margin-top:8px">⏱ Tempo por série (segundos)<input class="inp" type="number" inputmode="numeric" min="5" max="600" value="${secOf(e)}" data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="sec"></label>`:`<label class="chk"><input type="checkbox" ${e.fail?"checked":""} data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="fail"> Até a falha (sem contar repetições)</label>`}${canSide(kindOf(e))?`<label class="chk"><input type="checkbox" ${e.side?"checked":""} data-bind="ex" data-day="${d.id}" data-ex="${e.id}" data-f="side"> Peso anotado por lado (cada halter ou cada lado da máquina)</label>`:""}</div>`;
-      });
-      h+=`<div class="row between" style="margin-top:8px"><button type="button" class="btn small" data-act="exadd" data-day="${d.id}">+ Exercício</button><button type="button" class="btn small danger" data-act="daydel" data-day="${d.id}">Apagar dia</button></div>`;
-    }
-    h+=`</div>`;
-  });
-  h+=`<button type="button" class="btn ghost big" data-act="dayadd">+ Novo dia de treino</button>`;
+
+  return h; }
+function assignWeekday(wd, id){ main.days.forEach(x=>{ if(dayWeekday(x)===wd){ x.wd=-1; x.name=stripWd(x.name); } }); if(id){ const x=dayById(id); if(x){ x.wd=wd; const pre=x.name.match(/^([^:]+):\s*/); if(pre && WD.some(w=>norm(pre[1]).startsWith(norm(w)))) x.name=WDL[wd]+": "+x.name.slice(pre[0].length); else if(!pre) x.name=WDL[wd]+": "+x.name; } } }
+function ensurePlans(){ if(main.plans&&main.plans.length) return;
+  const wids=new Set(main.days.filter(d=>dayWeekday(d)>=0).map(d=>d.id)), desc=sortedSessions();
+  const fits=x=>wids.has(x.dayId);
+  let first=null; for(const x of desc){ if(fits(x)) first=x; else break; }
+  const start=first?weekKey(first.date):today(); const ss=desc.slice().reverse();
+  main.plans=[{id:uid(), name:"Plano atual", start, end:null, active:true}];
+  const old=ss.filter(x=>x.date<start);
+  if(old.length){ const cnt={}; old.forEach(x=>cnt[x.dayName]=(cnt[x.dayName]||0)+1); const byWd=new Map(), extra=[];
+    old.filter(x=>cnt[x.dayName]>=2).forEach(x=>{ const wd=dayWeekday({name:x.dayName}); if(wd>=0) byWd.set(wd,x); });
+    const days=[...byWd.values()].map(x=>({id:uid(), name:x.dayName, wd:dayWeekday({name:x.dayName}), ex:x.ex.filter(e=>e.sets.length).map(e=>({id:uid(), n:e.n, s:e.sets.length, r:(()=>{ const r=e.sets.map(y=>num(y.reps)).filter(v=>v!=null); return r.length?(Math.min(...r)===Math.max(...r)?String(r[0]):Math.min(...r)+"–"+Math.max(...r)):"10"; })(), t:"", type:e.type, side:!!e.side, fail:!!e.fail}))}));
+    main.plans.push({id:uid(), name:"Plano anterior", start:old[0].date, end:addDays(start,-1), active:false, days}); }
+  save(); }
+const activePlan = () => (main.plans||[]).find(p=>p.active);
+const endBefore = (p,t) => { const y=addDays(t,-1); return p.start && p.start>y ? p.start : y; };
+function planSessions(p){ return sessions.filter(x=>x.date>=(p.start||"0000") && (!p.end || x.date<=p.end)); }
+function planWeeks(p){ const e=p.end&&p.end<today()?p.end:today(); return Math.max(1, Math.ceil(((dateOf(e)-dateOf(p.start||e))/864e5+1)/7)); }
+function weekVolume(){ const v={}; [0,1,2,3,4,5,6].forEach(wd=>{ const d=main.days.find(x=>dayWeekday(x)===wd); if(!d) return; d.ex.forEach(e=>{ const g=groupOf(e.n); if(g==="Outros") return; v[g]=(v[g]||0)+(+e.s||0); }); }); return v; }
+function viewTreinos(){ ensurePlans();
+  const P=activePlan(), td=dateOf(today()).getDay();
+  if(ui.mSel==null) ui.mSel="w"+td;
+  const selDay = ui.mSel[0]==="w" ? main.days.find(x=>dayWeekday(x)===+ui.mSel.slice(1)) : dayById(ui.mSel.slice(1));
+  const selWd = ui.mSel[0]==="w" ? +ui.mSel.slice(1) : null;
+  let h=`<h1>Montar treinos</h1>`;
+  if(P){ const n=planSessions(P).length, w=planWeeks(P);
+    h+=`<div class="plancard"><div class="row between" style="align-items:flex-start"><div><span class="muted" style="font-size:12.5px">Plano ativo</span><div class="pname">${esc(P.name)}</div><div class="muted" style="font-size:13px">Desde ${fmtDate(P.start)}${P.end?` até ${fmtDate(P.end)}`:""} · semana ${w}</div></div><button type="button" class="btn small ghost" data-act="mplans">Planos</button></div>
+      <div class="pstats"><div><b>${n}</b><span>treinos feitos</span></div><div><b>${fmtNum(Math.round(n/w*10)/10)}</b><span>por semana</span></div><div><b>${main.days.filter(x=>dayWeekday(x)>=0).length}</b><span>dias na semana</span></div></div></div>`; }
+  // semana
+  h+=`<div class="wkstrip" role="tablist" aria-label="Dias da semana">${[1,2,3,4,5,6,0].map(wd=>{ const d=main.days.find(x=>dayWeekday(x)===wd), on=ui.mSel==="w"+wd;
+    return `<button type="button" role="tab" aria-selected="${on}" class="wkd ${on?"on":""} ${d?"":"rest"} ${wd===td?"today":""}" data-act="msel" data-k="w${wd}"><span class="wl">${WDS[wd]}</span><span class="wn">${d?esc(shortName(d)):"🛌"}</span></button>`; }).join("")}</div>`;
+  // painel
+  h+=`<div class="card mpanel">`;
+  if(selWd!=null){ h+=`<div class="row between" style="align-items:center;gap:8px"><b style="font-size:18px">${WDL[selWd]}</b><select class="inp" style="max-width:62%" data-bind="weekday" data-wd="${selWd}" aria-label="Treino de ${WDL[selWd]}"><option value="">🛌 Descanso</option>${main.days.map(x=>`<option value="${x.id}" ${selDay&&selDay.id===x.id?"selected":""}>${esc(stripWd(x.name))}</option>`).join("")}</select></div>`; }
+  else h+=`<div class="row between" style="align-items:center"><span class="muted" style="font-size:13px">Treino avulso (fora da semana)</span><button type="button" class="link" data-act="msel" data-k="w${td}">Voltar para a semana</button></div>`;
+  if(!selDay){ h+=`<div class="restbox"><div style="font-size:34px">🛌</div><b>Dia de descanso</b><p class="muted">O músculo cresce na recuperação. Se quiser se mexer, faça algo leve: caminhada de 20 a 30 min, alongamento ou mobilidade.</p><p class="muted" style="font-size:12.5px">Para treinar neste dia, escolha um treino no seletor acima.</p></div>`; }
+  else { const d=selDay, nset=d.ex.reduce((t,e)=>t+(+e.s||0),0), est=estDur(d.id,d.name), grps=[...new Set(d.ex.map(e=>groupOf(e.n)).filter(g=>g!=="Outros"))];
+    h+=`<label class="f" style="margin-top:10px">Nome do treino<input class="inp" value="${esc(stripWd(d.name))}" data-bind="daynamew" data-day="${d.id}"></label>
+      <p class="muted" style="margin:8px 0 4px;font-size:13px">${d.ex.length} exercícios · ${nset} séries${est?` · ~${fmtDur(est.min)}`:""}</p>
+      <div class="gchips">${grps.map(g=>`<span>${esc(g)}</span>`).join("")}</div><div class="mxlist">`;
+    d.ex.forEach((e,ei)=>{ const op=ui.openEx===e.id;
+      h+=`<button type="button" class="mxrow ${op?"op":""}" data-act="mxopen" data-ex="${e.id}" aria-expanded="${op}"><span class="mxn">${ei+1}</span><span class="mxi"><b>${esc(e.n)||"Sem nome"}</b><small>${e.s}×${esc(e.r||"")} · ${fmtRest(e.rest??main.settings.rest)} · ${esc(KINDS[kindOf(e)]||"")}${e.side?" · por lado":""}</small></span><span class="mxc">${op?"▲":"▼"}</span></button>`;
+      if(op) h+=`<div class="mxed">${exEditor(d,e,ei)}</div>`; });
+    h+=`</div><div class="row between" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="exadd" data-day="${d.id}">+ Exercício</button><span class="row" style="gap:6px"><button type="button" class="btn small ghost" data-act="daydup" data-day="${d.id}">Duplicar</button><button type="button" class="btn small danger" data-act="daydel" data-day="${d.id}">Apagar</button></span></div>`; }
+  h+=`</div>`;
+  // avulsos
+  const av=main.days.filter(x=>dayWeekday(x)<0);
+  h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>Treinos avulsos</b><span class="muted" style="font-size:12.5px">fora da semana</span></div><p class="muted" style="margin:2px 0 8px;font-size:12.5px">Para dias extras ou para trocar um dia. Ficam disponíveis no ⇄ de "Esta semana".</p>${av.length?av.map(x=>`<button type="button" class="avrow ${ui.mSel==="d"+x.id?"on":""}" data-act="msel" data-k="d${x.id}"><b>${esc(stripWd(x.name))}</b><small>${x.ex.length} exercícios</small></button>`).join(""):`<p class="muted" style="font-size:13px;margin:0">Nenhum treino avulso.</p>`}<button type="button" class="btn small ghost" style="margin-top:8px" data-act="dayadd">+ Novo treino</button></div>`;
+  // volume semanal por músculo
+  const vol=weekVolume(), gs=GRP_ORDER.filter(g=>vol[g]);
+  if(gs.length){ const mx=Math.max(20,...gs.map(g=>vol[g]));
+    h+=`<div class="card"><b>Séries por músculo na semana</b><p class="muted" style="font-size:12.5px;margin:2px 0 0">Faixa ideal: 10 a 20 séries (entre as marcas)</p><div class="vbars">${gs.map(g=>{ const v=vol[g], st=v<10?"vlow":v>20?"vhigh":"vok"; return `<div class="vb"><span class="vg">${esc(g)}</span><span class="vt"><i class="${st}" style="width:${v/mx*100}%"></i><em style="left:${10/mx*100}%"></em><em style="left:${20/mx*100}%"></em></span><b>${v}</b></div>`; }).join("")}</div><p class="muted" style="font-size:12px;margin:8px 0 0">Conta as séries planejadas dos dias da semana. Abaixo de 10 por músculo costuma render menos; acima de 20, a recuperação pode não acompanhar.</p></div>`; }
+  // planos
+  if(ui.mPlans){ const ps=(main.plans||[]).slice().sort((a,b)=>(b.active-a.active)||String(b.start).localeCompare(String(a.start)));
+    h+=`<div class="card" id="planos"><div class="row between" style="align-items:baseline"><b>Planos</b><button type="button" class="link" data-act="mplans">Fechar</button></div>${ps.map(p=>{ const n=planSessions(p).length;
+      return `<div class="plrow ${p.active?"act":""}"><div class="row between" style="align-items:center;gap:8px"><input class="inp" value="${esc(p.name)}" data-bind="planname" data-id="${p.id}" aria-label="Nome do plano"><span class="pltag">${p.active?"Ativo":"Inativo"}</span></div>
+        <div class="pldates"><label class="f">Início<input class="inp" type="date" value="${p.start||""}" data-bind="planstart" data-id="${p.id}"></label><label class="f" style="flex:1">Fim<input class="inp" type="date" value="${p.end||""}" data-bind="planend" data-id="${p.id}"></label></div>
+        <p class="muted" style="font-size:12.5px;margin:6px 0 0">${n} treinos feitos${p.active?` · ${main.days.length} treinos no plano`:` · ${(p.days||[]).length} treinos salvos`}</p>
+        ${p.active?"":`<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn small" data-act="planact" data-id="${p.id}">Ativar este plano</button><button type="button" class="btn small danger" data-act="plandel" data-id="${p.id}">Apagar</button></div>`}</div>`; }).join("")}
+      <button type="button" class="btn small" style="margin-top:10px" data-act="plannew">+ Novo plano (a partir do atual)</button><p class="muted" style="font-size:12px;margin:6px 0 0">O plano atual fica guardado como inativo, com o período e os treinos dele. O histórico de treinos feitos nunca é apagado.</p></div>`; }
   h+=xlsSection();
   h+=`<p class="muted" style="font-size:13px;margin-top:16px">Descanso padrão, sons, tema e backup ficam na aba <a href="#config">Ajustes</a>.</p>`;
   return h;
 }
+function shortName(d){ const n=stripWd(d.name); const g=[...new Set(d.ex.map(e=>groupOf(e.n)).filter(x=>x!=="Outros"))];
+  const k=norm(n); if(/full|corpo todo/.test(k)) return "Full"; if(/superior/.test(k)) return "Sup."; if(/quadr/.test(k)) return "Quad."; if(/posterior|glut/.test(k)) return "Post."; if(/perna|inferior/.test(k)) return "Perna"; if(/costas/.test(k)) return "Costas"; if(/peito/.test(k)) return "Peito"; if(/ombro/.test(k)) return "Ombro"; if(/braco|bicep|tricep/.test(k)) return "Braço";
+  return n.split(/[\s,(]/)[0].slice(0,6)||(g[0]||"Treino").slice(0,6); }
 
 function chartSVG(key){
   const all=main.body.filter(b=>b[key]!=null && ui.show[srcOf(b)]);
@@ -1445,7 +1527,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.25";
+const APP_VERSION="1.0.26";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1558,7 +1640,7 @@ function viewConfig(){
     <button type="button" class="btn small ghost" data-act="testbeep">▶ Testar som</button>
     ${chk("vibrate",S.vibrate!==false,"Vibrar ao confirmar série e no fim do descanso")}
     ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Treino ao vivo na Now Bar","Mostra o exercício, a série e a contagem do descanso na Now Bar, na tela de bloqueio e na barra de status.")+(natP()?`<div class="cfgline"><span class="cfgsum">${ui.livePromo===false?"A Now Bar está desligada para o app.":"Se o treino não aparecer na Now Bar, libere as notificações ao vivo do app."}</span><button type="button" class="link" data-act="livecfg">Abrir ajuste</button></div><div class="cfgline"><span class="cfgsum">Visual da Now Bar: <b>${S.nowbar==="simples"?"simples":"completo"}</b>${S.nowbar==="simples"?"":`<br><small>Precisa de “Notificações ao vivo para todos os apps” ligado nas Opções do desenvolvedor.</small>`}</span><button type="button" class="link" data-act="nbmode">Trocar</button></div>`:""):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
-  h+=`<div class="card"><b>🗓️ Semana padrão</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Escolha o treino de cada dia, ou descanso. Para mudar só um dia desta semana, use o ⇄ em "Esta semana", na Início.</p>${[1,2,3,4,5,6,0].map(wd=>{ const cur=main.days.find(x=>dayWeekday(x)===wd); return `<label class="wdrow"><span>${WD[wd].replace(/^./,c=>c.toUpperCase())}</span><select class="inp" data-bind="weekday" data-wd="${wd}"><option value="">🛌 Descanso</option>${main.days.map(x=>`<option value="${x.id}" ${cur&&cur.id===x.id?"selected":""}>${esc(x.name.replace(/^[^:]+:\s*/,""))}</option>`).join("")}</select></label>`; }).join("")}</div>`;
+  h+=`<div class="card"><b>🗓️ Semana padrão</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Escolher o treino ou o descanso de cada dia agora fica na aba Montar, na semana do topo.</p><a class="btn small" style="display:inline-block;text-decoration:none" href="#treinos">Abrir Montar</a></div>`;
   h+=`<div class="card"><b>🏋️ Treino</b>
     ${chk("wake",S.wake!==false,"Manter a tela acesa durante o treino")}
     ${chk("bioask",S.bioAsk!==false,"Perguntar pelos dados do relógio ao começar")}
@@ -1772,6 +1854,15 @@ document.addEventListener("click", e=>{
     case "cancel": askConfirm("Descartar este treino?","O que foi anotado nele será perdido.","Descartar",true).then(ok=>{ if(ok){ main.active=null; stopTimer(); save(); render(); window.scrollTo(0,0); } }); break;
     case "delsess": { const id=b.dataset.id; askConfirm("Apagar este treino do histórico?","","Apagar",true).then(ok=>{ if(ok){ sessions=sessions.filter(s=>s.id!==id); delSession(id); render(); } }); break; }
     case "toggleday": ui.openDay = ui.openDay===b.dataset.day?null:b.dataset.day; render(); break;
+    case "msel": ui.mSel=b.dataset.k; ui.openEx=null; render(); break;
+    case "mxopen": ui.openEx = ui.openEx===b.dataset.ex?null:b.dataset.ex; render(); break;
+    case "mplans": ui.mPlans=!ui.mPlans; render(); if(ui.mPlans) setTimeout(()=>{ const el=document.getElementById("planos"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },50); break;
+    case "daydup": { const d=dayById(b.dataset.day); if(!d) break; const c=JSON.parse(JSON.stringify(d)); c.id=uid(); c.wd=-1; c.name=stripWd(d.name)+" (cópia)"; c.ex.forEach(e=>e.id=uid()); main.days.push(c); ui.mSel="d"+c.id; save(); render(); setStatus("Treino duplicado em Treinos avulsos."); break; }
+    case "plannew": { ensurePlans(); const P=activePlan(); const t=today(); askConfirm("Criar um novo plano?","O plano atual fica guardado como inativo e o novo começa hoje, como uma cópia dele para você editar.","Criar").then(ok=>{ if(!ok) return; if(P){ P.active=false; P.end=P.end&&P.end<t?P.end:endBefore(P,t); P.days=JSON.parse(JSON.stringify(main.days)); }
+      main.days=JSON.parse(JSON.stringify(main.days)).map(d=>Object.assign(d,{id:uid(), ex:d.ex.map(e=>Object.assign(e,{id:uid()}))}));
+      main.plans.push({id:uid(), name:"Novo plano", start:t, end:null, active:true}); save(); render(); setStatus("Novo plano criado. Renomeie e ajuste os treinos."); }); break; }
+    case "planact": { const np=(main.plans||[]).find(p=>p.id===b.dataset.id), P=activePlan(); if(!np) break; askConfirm(`Ativar “${np.name}”?`,"Os treinos dele voltam para a semana a partir de hoje. O plano atual e o período antigo desse plano ficam guardados como inativos.","Ativar").then(ok=>{ if(!ok) return; const t=today(); if(P){ P.active=false; P.end=endBefore(P,t); P.days=JSON.parse(JSON.stringify(main.days)); } main.days=JSON.parse(JSON.stringify(np.days||[])).map(d=>Object.assign(d,{id:uid(), ex:d.ex.map(e=>Object.assign(e,{id:uid()}))})); main.plans.push({id:uid(), name:np.name, start:t, end:null, active:true}); ui.mSel=null; save(); render(); setStatus(`Plano “${np.name}” ativo.`); }); break; }
+    case "plandel": { const p=(main.plans||[]).find(x=>x.id===b.dataset.id); if(p&&!p.active) askConfirm(`Apagar o plano “${p.name}”?`,"Os treinos feitos nesse período continuam no histórico.","Apagar",true).then(ok=>{ if(ok){ main.plans=main.plans.filter(x=>x!==p); save(); render(); } }); break; }
     case "dayadd": { const d={id:uid(), name:`Dia ${main.days.length+1}`, ex:[]}; main.days.push(d); ui.openDay=d.id; save(); render(); break; }
     case "daydel": { const d=dayById(b.dataset.day); if(d) askConfirm(`Apagar “${d.name}”?`,"O histórico dos treinos feitos continua salvo.","Apagar",true).then(ok=>{ if(ok){ main.days=main.days.filter(x=>x!==d); save(); render(); } }); break; }
     case "exaddactive": ui.picker={dayId:a.dayId, active:true, alsoPlan:false, q:"", g:"Todos", added:[]}; renderPicker(); document.body.style.overflow="hidden"; break;
@@ -1860,6 +1951,8 @@ document.addEventListener("input", e=>{
   if(B==="set"){ const ss=main.active.ex[t.dataset.e].sets[t.dataset.s]; ss[t.dataset.f]=t.value.trim(); if(t.dataset.f==="kg") ss.pre=false; if(t.dataset.f==="reps") ss.preR=false; t.classList.remove("prev-val"); }
   else if(B==="note"){ main.active.note=t.value; }
   else if(B==="dayname"){ dayById(t.dataset.day).name=t.value; }
+  else if(B==="daynamew"){ const d=dayById(t.dataset.day); const wd=dayWeekday(d); d.name=(wd>=0?WDL[wd]+": ":"")+t.value; }
+  else if(B==="planname"||B==="planstart"||B==="planend"){ const p=(main.plans||[]).find(x=>x.id===t.dataset.id); if(p){ if(B==="planname") p.name=t.value||"Plano"; else p[B==="planstart"?"start":"end"]=t.value||null; } }
   else if(B==="ex"){ const x=dayById(t.dataset.day).ex.find(y=>y.id===t.dataset.ex); const f=t.dataset.f;
     if(f==="type"){ x.type=t.value; x.bw=t.value==="T"; if(t.value==="S"){ x.sec=secOf(x); x.r=x.sec+" s"; x.fail=false; } save(); render(); return; }
     if(f==="sec"){ const v=Math.min(600,Math.max(5,parseInt(t.value)||0)); if(parseInt(t.value)>0){ x.sec=v; x.r=v+" s"; } save(); return; }
@@ -1885,7 +1978,7 @@ document.addEventListener("input", e=>{
   else if(B==="ongoing"){ main.settings.ongoing=t.checked; save(); updOngoing(true); }
   else if(B==="countdown"){ main.settings.countdown=t.checked; }
   else if(B==="swapsel"){ main.schedule=main.schedule||{}; const d=t.dataset.d; if(t.value==="") delete main.schedule[d]; else main.schedule[d]=t.value; ui.swapDay=null; save(); render(); setStatus("Plano do dia trocado."); return; }
-  else if(B==="weekday"){ const wd=+t.dataset.wd, v=t.value; main.days.forEach(x=>{ if(dayWeekday(x)===wd) x.wd=-1; }); if(v){ const x=dayById(v); if(x){ x.wd=wd; const pre=x.name.match(/^([^:]+):\s*/); if(pre && WD.some(w=>norm(pre[1]).startsWith(norm(w)))){ x.name=WD[wd].replace(/^./,c=>c.toUpperCase())+": "+x.name.slice(pre[0].length); } } } save(); render(); setStatus("Semana padrão atualizada."); return; }
+  else if(B==="weekday"){ assignWeekday(+t.dataset.wd, t.value); save(); render(); setStatus(t.value?"Semana atualizada.":"Dia marcado como descanso."); return; }
   else if(B==="autobackup"){ main.settings.autoBackup=t.checked; if(t.checked) writeBackupFile(); }
   save();
 });
