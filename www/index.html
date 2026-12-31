@@ -314,6 +314,13 @@ details>summary{transition:color .2s}
 .watchsum span{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}
 .watchok{color:var(--ok);font-weight:700;font-size:13.5px;margin:6px 0 0;animation:fadein .3s}
 .resnext{font-size:13px;color:var(--muted);margin:0 0 8px}
+.hclist{margin:6px 0 4px;display:grid;gap:6px}
+.hcopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 10px;font:inherit;touch-action:manipulation}
+.hcopt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.hcrad{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.hcopt.sel .hcrad{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 45%,transparent 50%)}
+.hcinfo{min-width:0;font-size:14px}.hcinfo small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.hctag{font-size:11px;font-weight:700;color:var(--ok);white-space:nowrap}
 :root[data-theme="dark"] .resbadges .t-g,:root[data-theme="dark"] .resbadges .t-b{color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .resbadges .t-g,:root:not([data-theme="light"]) .resbadges .t-b{color:var(--ink)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
@@ -961,6 +968,7 @@ function watchBox(){ const F=ui.finishAsk; if(!F) return ""; const s=sessions.fi
   if(F.img) h+=`<details class="bioprev" ${F.warn&&F.warn.length?"open":""}><summary>Ver print enviado</summary><img src="${F.img}" alt="Print do treino" class="bioimg"></details>`;
   if(F.long) h+=`<div class="biowarn"><b>O treino ficou aberto por ${fmtDur(F.appMin)}.</b> Usei a sua duração média nesse treino; confira o tempo abaixo ou puxe do relógio.</div>`;
   if(F.msg) h+=`<p style="font-size:14px;margin:6px 0">${esc(F.msg)}</p>`;
+  if(F.list&&F.list.length) h+=`<div class="hclist" role="radiogroup" aria-label="Treinos do relógio"><div class="muted" style="font-size:12.5px;margin:4px 0">Treinos do relógio (toque para escolher)</div>${F.list.map((x,i)=>`<button type="button" class="hcopt ${F.hcId===x.id?"sel":""}" role="radio" aria-checked="${F.hcId===x.id}" data-act="hcpick" data-i="${i}"><span class="hcrad"></span><span class="hcinfo"><b>${esc(hcTypeName(x))}</b>${x.ov>0?` <span class="hctag">coincide com o treino</span>`:""}<small>${x.start<new Date(today()+"T00:00:00").getTime()?fmtDate(ymd(new Date(x.start)))+" · ":""}${hhmm(x.start)}–${hhmm(x.end)} · ${fmtDur(x.min)}${x.kcal!=null?` · ${x.kcal} kcal`:""}${x.ha!=null?` · FC ${x.ha}`:""}</small></span></button>`).join("")}</div>`;
   if(F.warn&&F.warn.length) h+=`<div class="biowarn"><b>Atenção, confira:</b><ul>${F.warn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if(!F.open && !F.filled) h+=`<button type="button" class="link" style="padding:4px 0" data-act="wopen">Digitar à mão</button>`;
   else h+=`<div class="bgrid" style="margin:10px 0 0"><label class="f">Horas<input class="inp c" id="durH" type="number" inputmode="numeric" min="0" max="9" value="${v(F.h)}"></label><label class="f">Minutos<input class="inp c" id="durM" type="number" inputmode="numeric" min="0" max="59" value="${v(F.m)}"></label>
@@ -1437,7 +1445,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.24";
+const APP_VERSION="1.0.25";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1502,12 +1510,25 @@ async function hcWorkout(startedAt, endedAt){ // procura a sessão do relógio q
   let ha=null, hm=null; try{ const hr=await hcRead("HeartRateSeries", st, en); const bpm=[]; hr.forEach(r=>(r.samples||[]).forEach(x=>{ const t=tms(x.time); if(t>=st.getTime()&&t<=en.getTime()&&x.beatsPerMinute>0) bpm.push(x.beatsPerMinute); })); if(bpm.length){ ha=Math.round(bpm.reduce((a,b)=>a+b,0)/bpm.length); hm=Math.max(...bpm); } }catch(_){}
   return {min, kcal, ha, hm, title:S.title||"", start:st, id:(S.metadata&&S.metadata.id)||S.startTime};
 }
-async function hcFillFinish(auto){ const F=ui.finishAsk; if(!F || !hcPlug() || !main.settings.hc) return; F.reading=true; F.msg=auto?"Buscando o treino do relógio no Health Connect…":""; renderDlg();
-  try{ const w=await hcWorkout(F.start||(main.active&&main.active.startedAt), F.end); if(!ui.finishAsk) return; F.reading=false;
-    if(!w){ F.msg="Ainda não encontrei o treino do relógio no Health Connect. Finalize o exercício no relógio, espere ele sincronizar com o celular e toque em “Puxar do relógio” de novo."; renderDlg(); return; }
-    F.h=Math.floor(w.min/60); F.m=w.min%60; F.hcId=w.id; F.filled=true; if(w.kcal!=null) F.k=w.kcal; if(w.ha!=null) F.ha=w.ha; if(w.hm!=null) F.hm=w.hm; F.hc=true;
-    const hh=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-    F.msg=`✅ Puxado do relógio${w.title?` (${w.title})`:""}: início às ${hh(w.start)}, ${fmtDur(w.min)}${w.kcal!=null?`, ${w.kcal} kcal`:""}${w.ha!=null?`, FC média ${w.ha}`:""}${w.hm!=null?`, máx. ${w.hm}`:""}. Confira e salve.`; renderDlg();
+async function hcSessions(from,to,max){ const ses=(await hcRead("ExerciseSession",from,to)).filter(x=>x.startTime&&x.endTime).sort((a,b)=>tms(b.startTime)-tms(a.startTime)).slice(0,max||6), out=[];
+  for(const S of ses){ const st=new Date(S.startTime), en=new Date(S.endTime); let kcal=null, ha=null, hm=null;
+    try{ const tc=await hcRead("TotalCaloriesBurned",st,en); const ac=tc.length?tc:await hcRead("ActiveCaloriesBurned",st,en); const v=ac.reduce((t,r)=>t+((r.energy&&r.energy.value)||0),0); if(v>0) kcal=Math.round(v); }catch(_){}
+    try{ const hr=await hcRead("HeartRateSeries",st,en); const b=[]; hr.forEach(r=>(r.samples||[]).forEach(x=>{ const t=tms(x.time); if(t>=st.getTime()&&t<=en.getTime()&&x.beatsPerMinute>0) b.push(x.beatsPerMinute); })); if(b.length){ ha=Math.round(b.reduce((a,c)=>a+c,0)/b.length); hm=Math.max(...b); } }catch(_){}
+    out.push({id:(S.metadata&&S.metadata.id)||S.startTime, start:st.getTime(), end:en.getTime(), min:Math.max(1,Math.round((en-st)/60000)), type:S.exerciseType, title:S.title||"", kcal, ha, hm}); }
+  return out; }
+function hcApply(F,x){ F.h=Math.floor(x.min/60); F.m=x.min%60; F.hcId=x.id; F.k=x.kcal!=null?x.kcal:""; F.ha=x.ha!=null?x.ha:""; F.hm=x.hm!=null?x.hm:""; F.hc=true; F.filled=true; F.open=true;
+  F.msg=`✅ ${hcTypeName(x)} das ${hhmm(x.start)} às ${hhmm(x.end)} selecionado. Confira e salve.`; }
+const hcTypeName = x => x.title || HC_TYPES[x.type] || "Exercício";
+async function hcFillFinish(auto){ const F=ui.finishAsk; if(!F || !hcPlug() || !main.settings.hc) return; F.reading=true; F.msg=auto?"Buscando os treinos do relógio no Health Connect…":""; renderDlg();
+  try{ const a0=F.start||(main.active&&main.active.startedAt)||Date.now()-3600e3, a1=F.end||Date.now();
+    const list=await hcSessions(new Date(a0-12*3600e3), new Date(Math.min(Date.now(), a1+12*3600e3)), 6); if(!ui.finishAsk) return; F.reading=false;
+    list.forEach(x=>{ x.ov=Math.max(0, Math.min(a1,x.end)-Math.max(a0,x.start)); });
+    F.list=list;
+    if(!list.length){ F.msg="Ainda não encontrei treinos do relógio perto desse horário. Finalize o exercício no relógio, espere sincronizar com o celular e toque em “Puxar do relógio” de novo."; renderDlg(); return; }
+    const best=list.filter(x=>x.ov>0).sort((a,b)=>b.ov-a.ov)[0];
+    const cur=F.hcId&&list.find(x=>x.id===F.hcId);
+    if(cur) hcApply(F,cur); else if(best) hcApply(F,best); else F.msg="Nenhum treino do relógio coincide com o horário do treino. Escolha abaixo qual vincular.";
+    renderDlg();
   }catch(e){ if(!ui.finishAsk) return; F.reading=false; F.msg="Não consegui ler o Health Connect agora. Confira as permissões em Ajustes."; renderDlg(); } }
 async function hcImportBody(force){ if(!hcPlug() || !main.settings.hc) return 0; if(!force && main.settings.hcBodyOn===today()) return 0;
   try{ const end=new Date(), start=new Date(Date.now()-120*864e5);
@@ -1717,6 +1738,7 @@ document.addEventListener("click", e=>{
     case "dlgback": ui.finConf=null; ui.finishAsk=null; renderDlg(); break;
     case "nbmode": main.settings.nowbar=main.settings.nowbar==="simples"?"samsung":"simples"; save(); updOngoing(true); render(); setStatus(main.settings.nowbar==="simples"?"Now Bar no visual simples.":"Now Bar no visual completo da Samsung."); break;
     case "livecfg": { const N=natP(); if(N) N.openPromotionSettings().catch(()=>setStatus("Abra Configurações → Notificações → Notificações ao vivo e ative o Meu Treino.")); break; }
+    case "hcpick": { const F=ui.finishAsk, x=F&&F.list&&F.list[+b.dataset.i]; if(x){ hcApply(F,x); renderDlg(); } break; }
     case "resclose": ui.result=null; ui.finishAsk=null; renderDlg(); render(); break;
     case "resopen": ui.result=null; ui.finishAsk=null; renderDlg(); break;
     case "wopen": finRead(); ui.finishAsk.open=true; ui.finishAsk.saved=false; renderDlg(); break;
