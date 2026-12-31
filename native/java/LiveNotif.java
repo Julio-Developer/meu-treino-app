@@ -135,6 +135,10 @@ public class LiveNotif {
                 ps.setStyledByProgress(true);
                 ps.setProgress(Math.min(s.optInt("done", 0), total > 0 ? total : 100));
                 b.setStyle(ps);
+                // texto do chip/pílula: série atual (no descanso fica vazio para mostrar a contagem regressiva)
+                if (!resting && critical != null && !critical.isEmpty()) {
+                    try { Notification.Builder.class.getMethod("setShortCriticalText", String.class).invoke(b, critical); } catch (Throwable ignored) {}
+                }
                 try { Notification.Builder.class.getMethod("setRequestPromotedOngoing", boolean.class).invoke(b, true); } catch (Throwable ignored) {}
             } catch (Throwable ignored) {}
         } else {
@@ -153,7 +157,7 @@ public class LiveNotif {
         android.os.Bundle ex = new android.os.Bundle();
         ex.putBoolean("android.requestPromotedOngoing", true);
         if (Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
-            String mode = s.optString("mode", "samsung");
+            String mode = s.optString("mode", "simples");
             String P = "android.ongoingActivityNoti.";
             if ("samsung".equals(mode)) {
                 // visual completo da Samsung (card na tela de bloqueio, chip e Now Bar)
