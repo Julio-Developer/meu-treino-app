@@ -96,6 +96,8 @@ public class LiveNotif {
             critical = after.optString("critical", critical);
         }
 
+        boolean sam = Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+        boolean card = sam && "samsung".equals(s.optString("mode", "simples"));
         Notification.Builder b = new Notification.Builder(c, CH)
                 .setSmallIcon(R.drawable.ic_stat_live)
                 .setContentTitle(s.optString("title", "Treino"))
@@ -116,7 +118,10 @@ public class LiveNotif {
             if (afterRest) b.setSubText("Descanso acabou");
         }
 
-        if (Build.VERSION.SDK_INT >= 36) {
+        if (card) {
+            // visual completo da Samsung: notificação padrão (sem ProgressStyle), o progresso vai nos extras da Samsung
+            b.setProgress(Math.max(1, s.optInt("total", 1)), s.optInt("done", 0), false);
+        } else if (Build.VERSION.SDK_INT >= 36) {
             try {
                 Notification.ProgressStyle ps = new Notification.ProgressStyle();
                 JSONArray segs = s.optJSONArray("segs");
@@ -156,10 +161,9 @@ public class LiveNotif {
 
         android.os.Bundle ex = new android.os.Bundle();
         ex.putBoolean("android.requestPromotedOngoing", true);
-        if (Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
-            String mode = s.optString("mode", "simples");
+        if (sam) {
             String P = "android.ongoingActivityNoti.";
-            if ("samsung".equals(mode)) {
+            if (card) {
                 // visual completo da Samsung (card na tela de bloqueio, chip e Now Bar)
                 String ex1 = s.optString("ex", ""), set = s.optString("set", "");
                 ex.putInt(P + "style", 1);
@@ -175,7 +179,6 @@ public class LiveNotif {
                 ex.putInt(P + "progressMax", Math.max(1, s.optInt("total", 1)));
                 ex.putInt(P + "actionType", 1);
                 ex.putInt(P + "actionPrimarySet", 0);
-                ex.putString("android.substName", "Meu Treino");
             } else {
                 // modo simples: Live Update padrão do Android + liberação da Samsung
                 ex.putBoolean(P + "automation", true);

@@ -106,5 +106,7 @@ if "WidgetHoje" not in ms:
 """
     rx += '        <receiver android:name=".LiveReceiver" android:exported="false" />\n'
     ms = ms.replace("</application>", rx + "    </application>", 1)
+if "com.samsung.android.support.ongoing_activity" not in ms:
+    ms = ms.replace("</application>", '        <meta-data android:name="com.samsung.android.support.ongoing_activity" android:value="true" />\n    </application>', 1)
 m.write_text(ms)
 print("Android configurado: versão 1.0." + N)
