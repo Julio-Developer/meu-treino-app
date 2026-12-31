@@ -338,6 +338,16 @@ details>summary{transition:color .2s}
 .vbars{display:grid;gap:7px;margin-top:8px}.vb{display:grid;grid-template-columns:118px 1fr 26px;align-items:center;gap:8px;font-size:13px}.vg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vb b{text-align:right;font-variant-numeric:tabular-nums}
 .vt{position:relative;height:10px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,var(--bg))}.vt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.vt i.vok{background:var(--ok)}.vt i.vlow{background:var(--warn)}.vt i.vhigh{background:var(--accent)}
 .vt em{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--muted);opacity:.5}
+
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--line) 55%,var(--bg));margin:4px 0 14px;position:sticky;top:0;z-index:5}
+.pseg a{text-align:center;padding:8px 2px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:700;font-size:13px}
+.pseg a[aria-current]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+a.card.linkc,a.card.hrow{display:flex}
+.linkc{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:var(--ink)}.linkc small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.linkc .chev{font-size:24px;color:var(--muted)}
+.olist{padding-top:4px;padding-bottom:4px}.orow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.olist .orow:last-child{border-bottom:0}
+.oinfo{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:0}.oinfo b{display:block;font-size:15px}.oinfo small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.osub{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 0}
+.peekl{margin:0 0 8px;padding-left:22px;font-size:13.5px;line-height:1.6;border-bottom:1px solid var(--line);padding-bottom:8px}
 .pldates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.pldates .f{min-width:0}.pldates .inp{min-width:0;width:100%}
 .plrow{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}.plrow.act{border-color:var(--accent)}
 .pltag{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--muted)}.plrow.act .pltag{background:var(--accent);color:#fff}
@@ -361,7 +371,7 @@ details>summary{transition:color .2s}
   <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</a>
   <a href="#treinar" data-tab="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Treinar</a>
   <a href="#treinos" data-tab="treinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Montar</a>
-  <a href="#corpo" data-tab="corpo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Corpo</a>
+  <a href="#historico" data-tab="progresso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Progresso</a>
   <a href="#config" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
 </nav>
 <div id="hold" class="hold" hidden></div>
@@ -694,12 +704,15 @@ function viewTreinar(){
   if(main.days.length){
     if(todayDays.length) h+=todayDays.map(d=>dayCard(d,true)).join("");
     else h+=`<p class="sub">${main.days.some(d=>dayWeekday(d)>=0)?`Nenhum treino marcado para ${WD[ti]}. Escolha um abaixo se quiser treinar.`:"Escolha o treino de hoje."}</p>`;
-    h+=weekCard();
     const others=main.days.filter(d=>!todayDays.includes(d));
-    if(others.length){ h+=`<h2>${todayDays.length?"Outros treinos":"Treinos"}</h2>`; h+=others.map(d=>dayCard(d,false)).join(""); }
-    h+=`<h2>Evolução por exercício</h2>`+evoCard();
+    if(others.length){ const wkO=others.filter(d=>dayWeekday(d)>=0).sort((x,y)=>((dayWeekday(x)+6)%7)-((dayWeekday(y)+6)%7)), avO=others.filter(d=>dayWeekday(d)<0);
+      const row=d=>{ const est=estDur(d.id,d.name), ls=lastByDay[d.id]; return `<div class="orow"><button type="button" class="oinfo" data-act="peek" data-day="${d.id}" aria-expanded="${!!(ui.peek===d.id)}"><b>${esc(stripWd(d.name))}</b><small>${dayWeekday(d)>=0?WDL[dayWeekday(d)]+" · ":""}${d.ex.length} exerc.${est?` · ~${fmtDur(est.min)}`:""}${ls?` · último ${fmtDate(ls).slice(0,5)}`:""}</small></button><button type="button" class="btn small" data-act="start" data-day="${d.id}" aria-label="Começar ${esc(stripWd(d.name))}">Começar</button></div>${ui.peek===d.id?`<ol class="peekl">${d.ex.map(e=>`<li>${esc(e.n)} <span class="muted">${e.s}×${esc(e.r||"")}</span></li>`).join("")}</ol>`:""}`; };
+      h+=`<h2>${todayDays.length?"Outro treino":"Treinos"}</h2><div class="card olist">${wkO.map(row).join("")}${avO.length?`<div class="osub">Avulsos</div>${avO.map(row).join("")}`:""}</div>`; }
   }
-  const ss=sortedSessions();
+  h+=`<a class="card linkc" href="#historico"><span>📈 <b>Histórico e evolução</b><small>Treinos feitos, recordes e gráfico de cada exercício</small></span><span class="chev">›</span></a>`;
+  return h;
+}
+function histListCard(){ const ss=sortedSessions(); let h="";
   h+=`<div class="row between" style="margin-top:26px"><h2 style="margin:0">Histórico</h2>${sessions.length?`<button type="button" class="btn small ghost" data-act="exporthist">Exportar Excel</button>`:""}</div><div style="height:10px"></div>`;
   if(!ss.length) h+=`<div class="card empty">Seus treinos concluídos aparecem aqui.</div>`;
   ss.slice(0,30).forEach(s=>{
@@ -834,7 +847,7 @@ function draftCard(d){
 }
 function viewCorpo(){
   const D=ui.drafts, sel=D.filter(d=>d.on).length;
-  let h=`<h1>Corpo</h1><p class="sub">Registre suas medidas e acompanhe a evolução. Cada fonte (InBody, relógio, manual) fica separada.</p>
+  let h=`<p class="sub">Registre suas medidas e acompanhe a evolução. Cada fonte (InBody, relógio, manual) fica separada.</p>
   <div class="card"><b>Novo registro</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Envie o PDF da InBody e/ou o print do relógio. Pode escolher os dois de uma vez.</p>
   <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-act="bodyimport">Importar PDF ou print</button><button type="button" class="btn ghost" data-act="draftmanual">Digitar manualmente</button></div>
   <p id="importMsg" class="muted" style="margin:10px 0 0;font-size:14px">${esc(ui.importMsg||"")}</p>
@@ -1374,10 +1387,10 @@ document.addEventListener("input", e=>{ if(e.target.id==="pq"){ ui.picker.q=e.ta
 
 function render(){
   if(main.active && main.settings.wake!==false){ if(!wakeWanted || wakeState==="off") keepAwake(true); } else if(wakeWanted) keepAwake(false);
-  const v={inicio:viewInicio,treinar:viewTreinar,treinos:viewTreinos,corpo:viewCorpo,tarefas:viewTarefas,config:viewConfig,historico:viewHistorico,sessao:viewSessao,relogio:viewRelogio}[ui.tab]();
+  const P=s=>()=>viewProgresso(s); const v={inicio:viewInicio,treinar:viewTreinar,treinos:viewTreinos,corpo:P("corpo"),tarefas:viewTarefas,config:viewConfig,historico:P("historico"),sessao:viewSessao,relogio:viewRelogio,conquistas:P("conquistas"),evolucao:P("evolucao")}[ui.tab]();
   $app.innerHTML = v + `<p class="status" id="status">${esc(ui.status||"")}</p>`;
   try{ fx(); }catch(_){} try{ applyTheme(); updOngoing(); }catch(_){}
-  document.querySelectorAll("nav.tabs a").forEach(a=> a.dataset.tab===({historico:"inicio",sessao:"inicio",relogio:"config"}[ui.tab]||ui.tab) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav.tabs a").forEach(a=> a.dataset.tab===({historico:"progresso",sessao:"progresso",corpo:"progresso",conquistas:"progresso",evolucao:"progresso",relogio:"config"}[ui.tab]||ui.tab) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   document.getElementById("timerWrap").hidden = !(ui.tab==="treinar" && main.active);
   tick();
 }
@@ -1497,21 +1510,32 @@ function viewInicio(){
   const tg=g.tg, gs=wk?wk.W.groups:{}, rows=GRP_ORDER.filter(x=>tg[x]||gs[x]);
   if(rows.length) h+=`<div class="card"><b>💪 Séries por grupo nesta semana</b><p class="muted" style="margin:2px 0 8px;font-size:13px">Feitas / previstas no seu plano</p>${rows.map(x=>{ const c=gs[x]||0, t=tg[x]||c||1; return `<div class="gbar g3 ${c>=t?"full":""}"><span>${esc(x)}</span><div><i style="width:${Math.min(100,c/t*100).toFixed(0)}%"></i></div><b>${c}/${tg[x]||"–"}</b></div>`; }).join("")}</div>`;
   const recent=[]; sortedSessions().forEach(s=>(s.prs||[]).forEach(p=>recent.push([s.date,p])));
-  if(recent.length) h+=`<div class="card"><b>🏆 Últimos recordes</b><ul class="prl">${recent.slice(0,5).map(([d,p])=>`<li><span>${esc(p)}</span><span class="muted">${fmtDate(d)}</span></li>`).join("")}</ul></div>`;
+  if(recent.length) h+=`<div class="card"><b>🏆 Últimos recordes</b><ul class="prl">${recent.slice(0,3).map(([d,p])=>`<li><span>${esc(p)}</span><span class="muted">${fmtDate(d)}</span></li>`).join("")}</ul></div>`;
   const bw=[...main.body].filter(x=>x.peso!=null).sort((x,y)=>x.date.localeCompare(y.date));
   if(bw.length){ const last=bw[bw.length-1], ref=[...bw].reverse().find(x=>x.date<=ymd(new Date(dateOf(last.date).getTime()-25*864e5)))||bw[0];
     const dl=(k,u,inv)=>{ if(last[k]==null) return ""; const d=ref&&ref!==last&&ref[k]!=null?last[k]-ref[k]:null; const good=d==null?null:(inv?d<0:d>0); return `<div><span class="muted">${{peso:"Peso",gordura:"Gordura",musculo:"Músculo"}[k]}</span><b>${fmtNum(last[k])} ${u}</b>${d!=null&&Math.abs(d)>=0.05?`<span style="color:${good?"var(--ok)":"var(--danger)"};font-size:12px">${d>0?"+":""}${fmtNum(Math.round(d*10)/10)}</span>`:""}</div>`; };
     h+=`<a class="card bodyc" href="#corpo"><div class="row between"><b>📏 Corpo</b><span class="muted" style="font-size:12px">${fmtDate(last.date)}${ref!==last?` · variação desde ${fmtDate(ref.date)}`:""}</span></div><div class="trio">${dl("peso","kg",null)}${dl("gordura","%",true)}${dl("musculo","kg",false)}</div></a>`; }
+  h+=`<a class="card linkc" href="#conquistas"><span>🏅 <b>Conquistas e números</b><small>${BADGES.filter(x=>g.ach[x[0]]).length} de ${BADGES.length} conquistas · ${fmtNum(g.n)} treinos · ${fmtNum(Math.round(g.ton/100)/10)} t movidas</small></span><span class="chev">›</span></a>`;
+  return h;
+}
+
+
+function viewConquistas(){ const g=computeGame(); let h="";
   h+=`<div class="card"><b>📊 Seus números</b><div class="trio" style="grid-template-columns:repeat(2,1fr)"><div><span class="muted">Treinos</span><b>${g.n}</b></div><div><span class="muted">Recordes</span><b>${g.prs}</b></div><div><span class="muted">Horas treinando</span><b>${fmtNum(Math.round(g.mins/6)/10)} h</b></div><div><span class="muted">Peso movido</span><b>${fmtNum(Math.round(g.ton/100)/10)} t</b></div></div></div>`;
   const got=BADGES.filter(x=>g.ach[x[0]]), all=ui.showBadges, nxt=badgeProgress(g).slice(0,3);
   if(nxt.length) h+=`<div class="card"><b>🎯 Próximas conquistas</b>${nxt.map(({b,v,p})=>`<div class="mis"><div class="row between"><span>${b[1]} ${esc(b[2])} <small class="tier t-${b[6]}">${TIERS[b[6]]}</small></span><b>${Math.round(p*100)}%</b></div><div class="xpbar sm"><i style="width:${(p*100).toFixed(0)}%"></i></div><small class="muted">${esc(b[3])}</small></div>`).join("")}</div>`;
   const hist=g.wkHist.slice(-8), hmx=Math.max(1,...hist.map(x=>x.xp));
   if(hist.length>1) h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>📈 XP por semana</b><span class="muted" style="font-size:12px">últimas ${hist.length}</span></div><div class="wkbars">${hist.map((x,k)=>`<div class="wkb ${k===hist.length-1?"now":""}" title="${fmtNum(x.xp)} XP · ${x.n} treinos"><i style="height:${Math.max(4,x.xp/hmx*100).toFixed(0)}%"></i><span>${fmtDate(x.wk).slice(0,5)}</span></div>`).join("")}</div></div>`;
   h+=`<div class="card"><div class="row between" style="align-items:baseline"><b>🏅 Conquistas</b><span class="muted" style="font-size:13px">${got.length}/${BADGES.length}</span></div><div class="tiercount">${Object.entries(TIERS).map(([k,v])=>`<span class="tier t-${k}">${v} ${got.filter(x=>x[6]===k).length}</span>`).join("")}</div><div class="badges">${(all?BADGES:got.slice().sort((a,b)=>g.ach[b[0]].localeCompare(g.ach[a[0]]))).map(x=>{ const d=g.ach[x[0]]; return `<div class="badge b-${x[6]} ${d?"":"off"}" title="${esc(x[3])}"><span class="bi">${d?x[1]:"🔒"}</span><b>${esc(x[2])}</b><small>${d?fmtDate(d):esc(x[3])}</small></div>`; }).join("")}</div><button type="button" class="link" data-act="badges" style="margin-top:8px">${all?"Mostrar só as conquistadas":"Ver todas, inclusive as que faltam"}</button></div>`;
-  h+=`<div class="card"><b>💾 Seus dados</b><p class="muted" style="margin:4px 0 10px;font-size:13px">${isApp()?"Backup automático em Documentos/MeuTreino a cada treino. Mais opções em Ajustes.":"Guarde uma cópia ou traga dados de outro aparelho."}</p><div class="row"><button type="button" class="btn small" data-act="export">${isApp()?"Compartilhar backup":"Exportar backup"}</button><button type="button" class="btn small ghost" data-act="import">Importar backup</button></div></div>`;
-  return h;
-}
-
+  return h; }
+const PSUBS=[["historico","Histórico"],["evolucao","Exercícios"],["corpo","Corpo"],["conquistas","Conquistas"]];
+function viewProgresso(sub){ let h=`<h1>Progresso</h1><nav class="pseg" aria-label="Seções do progresso">${PSUBS.map(([k,l])=>`<a href="#${k}" ${k===sub?'aria-current="page"':""}>${l}</a>`).join("")}</nav>`;
+  if(sub==="historico") h+=viewHistorico();
+  else if(sub==="corpo") h+=viewCorpo();
+  else if(sub==="conquistas") h+=viewConquistas();
+  else h+=(sessions.length?evoCard():`<div class="card empty">A evolução de cada exercício aparece depois dos primeiros treinos.</div>`);
+  if(sub==="historico"&&sessions.length) h+=`<div style="text-align:center;margin-top:10px"><button type="button" class="btn small ghost" data-act="exporthist">Exportar histórico para Excel</button></div>`;
+  return h; }
 
 /* ===== efeitos de interface ===== */
 function fx(){
@@ -1527,7 +1551,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.26";
+const APP_VERSION="1.0.27";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
@@ -1640,7 +1664,6 @@ function viewConfig(){
     <button type="button" class="btn small ghost" data-act="testbeep">▶ Testar som</button>
     ${chk("vibrate",S.vibrate!==false,"Vibrar ao confirmar série e no fim do descanso")}
     ${app?chk("notify",S.notify!==false,"Notificação no fim do descanso","Toca e vibra mesmo com a tela bloqueada ou em outro app.")+chk("ongoing",S.ongoing!==false,"Treino ao vivo na Now Bar","Mostra o exercício, a série e a contagem do descanso na Now Bar, na tela de bloqueio e na barra de status.")+(natP()?`<div class="cfgline"><span class="cfgsum">${ui.livePromo===false?"A Now Bar está desligada para o app.":"Se o treino não aparecer na Now Bar, libere as notificações ao vivo do app."}</span><button type="button" class="link" data-act="livecfg">Abrir ajuste</button></div><div class="cfgline"><span class="cfgsum">Visual da Now Bar: <b>${S.nowbar==="simples"?"simples":"completo"}</b>${S.nowbar==="simples"?"":`<br><small>Precisa de “Notificações ao vivo para todos os apps” ligado nas Opções do desenvolvedor.</small>`}</span><button type="button" class="link" data-act="nbmode">Trocar</button></div>`:""):`<p class="muted" style="font-size:12.5px;margin:8px 0 0">Notificações com a tela bloqueada funcionam no app instalado (APK).</p>`}</div>`;
-  h+=`<div class="card"><b>🗓️ Semana padrão</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Escolher o treino ou o descanso de cada dia agora fica na aba Montar, na semana do topo.</p><a class="btn small" style="display:inline-block;text-decoration:none" href="#treinos">Abrir Montar</a></div>`;
   h+=`<div class="card"><b>🏋️ Treino</b>
     ${chk("wake",S.wake!==false,"Manter a tela acesa durante o treino")}
     ${chk("bioask",S.bioAsk!==false,"Perguntar pelos dados do relógio ao começar")}
@@ -1683,9 +1706,9 @@ function viewHistorico(){
   const ref=ui.histMonth||today().slice(0,7), [Y,Mo]=ref.split("-").map(Number), first=new Date(Y,Mo-1,1), days=new Date(Y,Mo,0).getDate(), lead=(first.getDay()+6)%7;
   const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const exc=new Set((main.excused||[]).map(x=>x.date));
-  let h=`<a class="link back" href="#inicio">‹ Início</a><h1>Histórico</h1>`;
+  let h=``;
   const mSess=ss.filter(s=>s.date.startsWith(ref)), mMin=mSess.reduce((t,s)=>t+(s.dur||s.min||0),0), mK=mSess.reduce((t,s)=>t+(s.kcal||0),0);
-  h+=`<div class="card"><div class="row between"><button type="button" class="iconbtn" data-act="hmonth" data-d="-1" aria-label="Mês anterior">‹</button><b style="text-transform:capitalize">${MES[Mo-1]} de ${Y}</b><button type="button" class="iconbtn" data-act="hmonth" data-d="1" aria-label="Próximo mês">›</button></div>
+  h+=`<div class="card"><div class="row between"><button type="button" class="iconbtn" data-act="hmonth" data-d="-1" aria-label="Mês anterior">‹</button><b>${MES[Mo-1].replace(/^./,c=>c.toUpperCase())} de ${Y}</b><button type="button" class="iconbtn" data-act="hmonth" data-d="1" aria-label="Próximo mês">›</button></div>
     <div class="cal">${["S","T","Q","Q","S","S","D"].map(x=>`<span class="ch">${x}</span>`).join("")}${"<span></span>".repeat(lead)}${Array.from({length:days},(_,i)=>{ const d=`${ref}-${String(i+1).padStart(2,"0")}`, l=byDate[d]; return l?`<a class="cd on ${l.some(s=>s.prs)?"pr":""}" href="#sessao=${l[0].id}">${i+1}</a>`:`<span class="cd ${exc.has(d)?"ex":""} ${d===today()?"td":""}">${i+1}</span>`; }).join("")}</div>
     <p class="muted" style="margin:8px 0 0;font-size:13px">${mSess.length} treino${mSess.length===1?"":"s"} no mês${mMin?` · ${fmtDur(mMin)}`:""}${mK?` · ${fmtNum(mK)} kcal`:""} · 🏆 = dia com recorde</p></div>`;
   if(!ss.length) return h+`<div class="card empty">Seus treinos concluídos aparecem aqui.</div>`;
@@ -1776,7 +1799,7 @@ function handleDeep(url){ if(!url||!/^meutreino:/.test(url)) return; const r=url
   if(r==="treinar"){ location.hash="#treinar"; return; }
   location.hash="#inicio"; }
 /* ===== rotas ===== */
-function route(){ let t=location.hash.slice(1); if(t.startsWith("sessao=")){ ui.sessId=t.slice(7); t="sessao"; } ui.tab=["inicio","treinar","treinos","corpo","tarefas","config","historico","sessao","relogio"].includes(t)?t:"inicio"; ui.enter=true; render(); window.scrollTo(0,0); }
+function route(){ let t=location.hash.slice(1); if(t.startsWith("sessao=")){ ui.sessId=t.slice(7); t="sessao"; } ui.tab=["inicio","treinar","treinos","corpo","tarefas","config","historico","sessao","relogio","conquistas","evolucao"].includes(t)?t:"inicio"; ui.enter=true; render(); window.scrollTo(0,0); }
 window.addEventListener("hashchange", route);
 
 /* ===== ações ===== */
@@ -1853,6 +1876,7 @@ document.addEventListener("click", e=>{
     case "goalup": case "goaldn": { main.settings.weekGoal=Math.min(7,Math.max(1,weekGoal()+(A==="goalup"?1:-1))); save(); render(); break; }
     case "cancel": askConfirm("Descartar este treino?","O que foi anotado nele será perdido.","Descartar",true).then(ok=>{ if(ok){ main.active=null; stopTimer(); save(); render(); window.scrollTo(0,0); } }); break;
     case "delsess": { const id=b.dataset.id; askConfirm("Apagar este treino do histórico?","","Apagar",true).then(ok=>{ if(ok){ sessions=sessions.filter(s=>s.id!==id); delSession(id); render(); } }); break; }
+    case "peek": ui.peek = ui.peek===b.dataset.day?null:b.dataset.day; render(); break;
     case "toggleday": ui.openDay = ui.openDay===b.dataset.day?null:b.dataset.day; render(); break;
     case "msel": ui.mSel=b.dataset.k; ui.openEx=null; render(); break;
     case "mxopen": ui.openEx = ui.openEx===b.dataset.ex?null:b.dataset.ex; render(); break;
