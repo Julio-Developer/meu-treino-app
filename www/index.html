@@ -942,11 +942,14 @@ function buildResult(s,g0,g1){ const d=gameDiff(g0,g1); let sx=0, ns=0; s.ex.for
   return {sid:s.id, g:d, parts, g0, g1, dc}; }
 function watchState(s,long){ const t=s.dur||(long&&long.use)||s.min||0;
   return {sid:s.id, start:s.start, end:s.end, h:Math.floor(t/60), m:t%60, k:s.kcal||"", ha:s.hrAvg||"", hm:s.hrMax||"", appMin:s.min, long:long&&long.long?true:false, hcId:s.hcId||null, open:false}; }
-function animateResult(){ const R=ui.result; if(!R) return; const el=document.querySelector("#dlg .resxp b"); const bar=document.querySelector("#dlg .xpbar.big i");
+function animateResult(){ const R=ui.result; if(!R) return; const bar=document.querySelector("#dlg .xpbar.big i");
   const reduce=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches, to=R.g.xp;
-  if(bar) requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.width=bar.dataset.w; }));
-  if(!el) return; if(reduce||to<=0){ el.textContent="+"+fmtNum(to); return; }
-  const t0=performance.now(), D=1200; const step=now=>{ const p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3); el.textContent="+"+fmtNum(Math.round(to*e)); if(p<1) requestAnimationFrame(step); else if(main.settings.vibrate!==false) vib(30); }; requestAnimationFrame(step); }
+  if(bar) requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b2=document.querySelector("#dlg .xpbar.big i"); if(b2) b2.style.width=b2.dataset.w; R.barGo=true; }));
+  const put=v=>{ const el=document.querySelector("#dlg .resxp b"); if(el) el.textContent="+"+fmtNum(v); };
+  const fin=()=>{ R.done=true; R.barGo=true; put(R.g.xp); };
+  if(reduce||to<=0){ fin(); return; }
+  setTimeout(()=>{ if(ui.result===R && !R.done) fin(); },2000); // garantia caso a animação seja pausada
+  const t0=performance.now(), D=1200; const step=now=>{ if(ui.result!==R) return; const p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3); if(R.done) return; put(Math.round(to*e)); if(p<1) requestAnimationFrame(step); else { fin(); if(main.settings.vibrate!==false) vib(30); } }; requestAnimationFrame(step); }
 function lvlPct(xp,L){ const a=lvlStart(L), b=lvlStart(L+1); return Math.max(0,Math.min(100,(xp-a)/(b-a)*100)); }
 function watchBox(){ const F=ui.finishAsk; if(!F) return ""; const s=sessions.find(x=>x.id===F.sid); if(!s) return "";
   const v=x=>x==null?"":esc(String(x)), has=s.kcal||s.hrAvg||s.hrMax||s.hcId, hc=hcPlug()&&main.settings.hc, busy=F.reading?"disabled":"";
@@ -971,8 +974,8 @@ function resultBox(){ const R=ui.result, s=R&&sessions.find(x=>x.id===R.sid); if
   const vol=sessVol(s), ns=s.ex.reduce((t,e)=>t+doneSets(e),0), np=(s.prs||[]).length;
   const nxt=badgeProgress(g1)[0];
   let h=`<div class="dlgbox res" role="dialog" aria-modal="true" aria-labelledby="resT"><div class="reshead"><div class="resico">${np||R.g.badges.length?"🏆":"🏁"}</div><h2 id="resT">Treino concluído!</h2><p>${esc(s.dayName)} · ${fmtDur(s.dur||s.min||0)}</p></div><div class="resbody">
-    <div class="resxp" aria-label="${R.g.xp} XP ganhos"><b>+0</b><span>XP</span></div>
-    <div class="reslv"><div class="row between"><b>Nível ${L} · ${titleOf(L)}</b><span class="muted">${fmtNum(g1.xp-a)} / ${fmtNum(b-a)} XP</span></div><div class="xpbar big"><i style="width:${p0}%" data-w="${p1}%"></i></div><div class="muted" style="margin-top:4px">Faltam ${fmtNum(b-g1.xp)} XP para o nível ${L+1}</div></div>
+    <div class="resxp" aria-label="${R.g.xp} XP ganhos"><b>+${R.done?fmtNum(R.g.xp):0}</b><span>XP</span></div>
+    <div class="reslv"><div class="row between"><b>Nível ${L} · ${titleOf(L)}</b><span class="muted">${fmtNum(g1.xp-a)} / ${fmtNum(b-a)} XP</span></div><div class="xpbar big"><i style="width:${R.barGo?p1:p0}%" data-w="${p1}%"></i></div><div class="muted" style="margin-top:4px">Faltam ${fmtNum(b-g1.xp)} XP para o nível ${L+1}</div></div>
     ${R.g.lvlUp?`<div class="lvup">⬆️ Você subiu para o nível ${R.g.lvlUp}: ${titleOf(R.g.lvlUp)}!</div>`:""}
     <ul class="xpparts">${R.parts.map((x,i)=>`<li style="animation-delay:${.15+i*.08}s"><span>${esc(x[0])}</span><b>+${fmtNum(x[1])}</b></li>`).join("")}</ul>
     <div class="resstats"><div><span>Tempo</span><b>${(t=>t>=60?Math.floor(t/60)+"h"+String(t%60).padStart(2,"0"):t+" min")(Math.round(s.dur||s.min||0))}</b></div><div><span>Séries</span><b>${ns}</b></div><div><span>Volume</span><b>${vol?fmtNum(Math.round(vol/100)/10)+" t":"–"}</b></div><div><span>Recordes</span><b>${np}</b></div></div>`;
@@ -1434,7 +1437,7 @@ document.addEventListener("click", e=>{ const b=e.target.closest(".ok[data-act='
   setTimeout(()=>{ const k=`.ok[data-e="${b.dataset.e}"][data-s="${b.dataset.s}"]`, nb=$app.querySelector(k); if(nb && !was && nb.getAttribute("aria-pressed")==="true"){ nb.classList.remove("pop"); void nb.offsetWidth; nb.classList.add("pop"); } markCards(); updOngoing(); },0); }, true);
 
 /* ===== recursos nativos (APK) e ajustes ===== */
-const APP_VERSION="1.0.23";
+const APP_VERSION="1.0.24";
 const cap = n => { try{ const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins[n] ? C.Plugins[n] : null; }catch(_){ return null; } };
 const isApp = () => !!cap("LocalNotifications");
 function vib(p){ if(main.settings.vibrate===false) return; const H=cap("Haptics");
